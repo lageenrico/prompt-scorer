@@ -88,7 +88,7 @@ footer{margin-top:30px;font-size:13px;color:var(--muted);border-top:1px solid va
 <p class="kicker">In-office CLE practice tool</p>
 <h1>Legal prompt scorer</h1>
 <div class="bar"></div>
-<p>Pick the kind of task, paste a prompt, and get one next step at a time. Every prompt starts somewhere; most get much better with two or three small additions. Practice with invented facts only.</p>
+<p>Choose the kind of task, enter a prompt, and see how it scores. Use placeholders for names, and leave out other details that could identify a case.</p>
 </div></div>
 <main>
 <div class="grid">
@@ -451,7 +451,7 @@ function render(record) {
     history.push(r.s);
     $("delta").textContent = prev != null && r.s > prev ? "Up " + (r.s - prev) + " from your last try." : prev != null && r.s === prev ? "Same as your last try. Try the step below." : "";
   }
-  $("flags").innerHTML = r.flags.length ? '<div class="flags"><b>Possible client details.</b> Swap these for placeholders such as [CLIENT] or [CASE NUMBER], or use made-up facts.<ul>' + r.flags.map((f) => "<li>" + esc(f.name) + ": " + f.items.slice(0, 4).map(esc).join(", ") + "</li>").join("") + "</ul></div>" : "";
+  $("flags").innerHTML = r.flags.length ? '<div class="flags"><b>Possible client details.</b> Replace these with placeholders such as [CLIENT], and change or remove other details that could identify the case.<ul>' + r.flags.map((f) => "<li>" + esc(f.name) + ": " + f.items.slice(0, 4).map(esc).join(", ") + "</li>").join("") + "</ul></div>" : "";
   shown = Math.min(shown, Math.max(st.length - 1, 0));
   const s0 = st[shown];
   let nh = "";
