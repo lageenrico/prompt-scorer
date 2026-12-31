@@ -8,7 +8,7 @@ Run the battery with:
 node tests/run.js
 ```
 
-The runner reads `index.html`, loads the page’s own scoring code, and checks each case in `tests/prompts.json`. It does not open a network connection and does not save the prompts.
+The runner reads `index.html`, loads the page’s own scoring code, and checks each case in `tests/prompts.json`. It also runs the stress corpus and the fuzz pass described in `docs/stress-test.md`. It does not open a network connection and does not save the prompts.
 
 ## What the battery asks
 

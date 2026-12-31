@@ -240,7 +240,7 @@ const Reader = (() => {
   const POOL = [], pooled = (r) => { POOL.push(r); return r; };
 
   // ---- 1. The text. Lower case first, letter for letter, so places in it match what the writer typed.
-  const SAME = { "\u2018": "'", "\u2019": "'", "\u02BC": "'", "\u2032": "'", "\u201C": '"', "\u201D": '"', "\u2033": '"', "\u00A0": " ", "\u2011": "-", "\u2013": "-", "\t": " ", "\r": " " };
+  const SAME = { "\u2018": "'", "\u2019": "'", "\u02BC": "'", "\u2032": "'", "\u201C": '"', "\u201D": '"', "\u2033": '"', "\u00A0": " ", "\u202F": " ", "\u2007": " ", "\u2009": " ", "\u2011": "-", "\u2012": "-", "\u2013": "-", "\u2014": "-", "\u2015": "-", "\u2212": "-", "\u2026": ".", "\t": " ", "\r": " " };
   const lower = (s) => s.replace(/[\u2018\u2019\u02BC\u2032\u201C\u201D\u2033\u00A0\u2011\u2013\t\r]/g, (c) => SAME[c]).replace(/[A-Z\u00C0-\u00D6\u00D8-\u00DE]/g, (c) => c.toLowerCase());
   const Q = "\u00A4"; // stands for a letter that is quoted or pasted, not the writer's own instruction
   const count = (s) => (s.match(/[^\s]*[a-z0-9\u00A4][^\s]*/gi) || []).length;
@@ -274,7 +274,7 @@ const Reader = (() => {
 
   // Shorthand lawyers type. "Mtn to mod release conds" reads as "motion to modify release conditions."
   const SHORT = { mtn: "motion", mtns: "motions", mts: "motion to suppress", mil: "motion in limine", mils: "motions in limine", resp: "response", cond: "condition", conds: "conditions", az: "arizona", "ariz.": "arizona", ariz: "arizona", bc: "because", "b/c": "because", cuz: "because", "w/o": "without", "w/in": "within", "w/": "with",
-    pls: "please", plz: "please", thx: "thanks", u: "you", ur: "your", atty: "attorney", attys: "attorneys", stmt: "statement", stmts: "statements", hrg: "hearing", hrgs: "hearings", txt: "text", txts: "texts", msg: "message", msgs: "messages", depo: "deposition", depos: "depositions", rpt: "report", rpts: "reports",
+    pls: "please", plz: "please", thx: "thanks", u: "you", ur: "your", atty: "attorney", attys: "attorneys", stmt: "statement", stmts: "statements", hrg: "hearing", hrgs: "hearings", txt: "text", txts: "texts", msg: "message", msgs: "messages", depo: "deposition", depos: "depositions", rpt: "report", rpts: "reports", pag: "page", pgs: "pages",
     yr: "year", yrs: "years", wk: "week", wks: "weeks", mos: "months", hr: "hour", hrs: "hours", cx: "cross", xexam: "cross-examination", "x-exam": "cross-examination", crossx: "cross-examination", misd: "misdemeanor", misds: "misdemeanors", deft: "defendant", defdt: "defendant", vic: "victim", vics: "victims",
     scotus: "u.s. supreme court", coa: "court of appeals", qs: "questions", "q's": "questions", obj: "objection", objs: "objections", instr: "instruction", instrs: "instructions", juris: "jurisdiction", b4: "before", ppl: "people", smth: "something", sth: "something", abt: "about", btwn: "between", thru: "through",
     tmrw: "tomorrow", tmw: "tomorrow", tho: "though", altho: "although", cld: "could", shld: "should", wld: "would", xscript: "transcript", tscript: "transcript", bodycam: "body camera", dashcam: "dash camera", bwc: "body camera video" };
@@ -283,7 +283,7 @@ const Reader = (() => {
   // Spoken punctuation, for a prompt that was dictated.
   const SPOKEN = { comma: ",", period: ".", "full stop": ".", "question mark": "?", "exclamation point": "!", colon: ":", semicolon: ";", "new paragraph": "\n", "new line": "\n", "end of dictation": "." };
   // Words the reading depends on. A word one slip away from one of these, and not a word itself, is read as that word.
-  const KEYWORDS = words(`arizona quote quotes quotation quotations citation citations timeline chronology inconsistency inconsistencies contradiction contradictions paragraph statement statements witness witnesses officer officers detective verbatim transcript transcripts testimony hearing motion motions suppress evidence client letter
+  const KEYWORDS = words(`arizona quote quotes quotation quotations citation citations timeline chronology inconsistency inconsistencies contradiction contradictions paragraph statement statements witness witnesses officer officers detective verbatim transcript transcripts testimony hearing motion motions suppress evidence client letter silent using page pages alone blank blanks
     offer table format missing bracket placeholder jurisdiction opinion opinions holding statute statutes authority authorities argument arguments theme themes question questions objection objections instruction instructions report reports response record records summary attached pasted uploaded exact spanish vietnamese
     sentence sentences bullets bullet columns column headings prosecutor judge jurors juror defendant victim interview interviews disclosure discovery supplement supplemental affidavit warrant indictment dismiss sentencing mitigation settlement impeach impeachment number numbers timestamp source sources believable plausible because police suppression exhibit exhibits possession assault tomorrow believe receive received without before should argue argued arrest arrested search searched custody consent release sentence custody probation prosecution`);
   let SLIPS = null;
@@ -296,9 +296,9 @@ const Reader = (() => {
   };
   const stems = (w) => [w, w.replace(/'s$/, ""), w.replace(/s$/, ""), w.replace(/es$/, ""), w.replace(/e?d$/, ""), w.replace(/ed$/, "e"), w.replace(/ing$/, ""), w.replace(/ing$/, "e"), w.replace(/ly$/, ""), w.replace(/ies$/, "y"), w.replace(/ied$/, "y"), w.replace(/(.)\1(?:ed|ing|er)$/, "$1"), w.replace(/e?r$/, "")];
   const spell = (w) => {
-    if (w.length < 5 || /[^a-z]/.test(w)) return null;
+    if (w.length < 4 || /[^a-z]/.test(w)) return null;
     if (stems(w).some((x) => COMMON.has(x) || VERBS.has(x) || KEYWORDS.has(x))) return null;
-    if (!SLIPS) { SLIPS = new Map(); for (const k of [...KEYWORDS, ...VERBS]) if (k.length >= 5) for (const d of [k, ...drops(k)]) { const at = SLIPS.get(d); if (at) at.push(k); else SLIPS.set(d, [k]); } }
+    if (!SLIPS) { SLIPS = new Map(); for (const k of [...KEYWORDS, ...VERBS]) if (k.length >= 4) for (const d of [k, ...drops(k)]) { const at = SLIPS.get(d); if (at) at.push(k); else SLIPS.set(d, [k]); } }
     const hits = new Set(); for (const d of [w, ...drops(w)]) for (const k of SLIPS.get(d) || []) if (oneSlip(w, k)) hits.add(k);
     // "Summerize" and "summerizes" are one word with two endings.
     const all = [...hits].filter((k) => k[0] === w[0] || k[0] === w[1] && k[1] === w[0]); if (all.length === 1) return all[0];
@@ -437,6 +437,8 @@ const Reader = (() => {
       else if (about && (hits * 30 >= x.seen || (strong + (asks ? 1 : 0)) * 2 >= each.length) && !(x.paper && hits * 30 < x.seen && !edge)) x.at = -Math.max(100, 2 * x.n);
     });
     for (const x of u) if (x.opens !== "-1" && tally[x.opens] >= 3 || /^\s*>|^\s*on [^\n]{3,90} wrote:\s*$/.test(x.s)) { x.at = x.n; x.held = true; }
+    // A list of short instructions is the writer's own prompt, not a pasted passage.
+    if (u.length >= 3 && u.every((x) => x.n <= 40) && u.filter((x) => x.at < 0 || ANSWERS.test(x.s) || AGAIN.test(String(x.s).trim().slice(0, 60))).length >= Math.ceil(u.length / 2)) return null;
     // A letter counts as pasted when the writer's request stands outside it. A writer who greets the tool has nothing outside.
     const from = u.findIndex((x) => x.n <= 14 && GREETING.test(x.s)); let to = -1; if (from >= 0) u.forEach((x, i) => { if (i > from + 1 && x.n <= 6 && SIGNOFF.test(x.s)) to = i; });
     if (to > 0) { while (to + 1 < u.length && u[to + 1].n <= 6 && !(u[to + 1].at < -20)) to++;
@@ -516,7 +518,7 @@ const Reader = (() => {
     for (const re of [/```[\s\S]*?(?:```|$)/g, /<([a-z][\w-]{1,30})>[\s\S]*?<\/\1>/g]) while ((m = re.exec(low))) if (count(m[0]) > 3) cover(m.index, m.index + m[0].length, true);
     // Double quotation marks. An inch mark after a number is not one. A prompt that is quoted whole is still the prompt.
     const whole = low.trim(), all = whole.length > 2 && whole[0] === '"' && whole.indexOf('"', 1) === whole.length - 1;
-    if (!all) for (const [a, b] of quoted(low)) { const n = count(low.slice(a + 1, b)); if (n >= 20) cover(a + 1, b, true); else if (b - a < 400 && b > a + 1) cover(a + 1, b, false); }
+    if (!all) for (const [a, b] of quoted(low)) { const inner = low.slice(a + 1, b).trim(), n = count(inner); if (n <= 6 && /^(?:quote|cite|list|verbatim|word for word|exact words|use only|using only|give the page|say so)\b/.test(inner)) continue; if (n >= 20) cover(a + 1, b, true); else if (b - a < 400 && b > a + 1) cover(a + 1, b, false); }
     // Single quotation marks around a short phrase: 'not in the report'. Apostrophes do not open one.
     const sq = /(^|[\s(:[])'(?!(?:em|til|cause|bout|n)\b|\d\d\b)([^'\n]{1,80}(?:'(?=[a-z])[^'\n]{0,60})?)'(?=[\s.,;:!?)\]]|$)/g;
     while ((m = sq.exec(low))) { const a = m.index + m[1].length + 1; cover(a, a + m[2].length, false); sq.lastIndex = a + m[2].length + 1; }
@@ -930,7 +932,8 @@ const Reader = (() => {
     // "Translate only what his Spanish letter says."
     G("\\b" + ONLYW + " what (" + DEF + "(?: [\\w\u00A4'-]+){0,4}? " + DOC + ") (?:says?|shows?|contains?|holds?|has|have|lists?|gives?|covers?|states?|provides?)\\b"),
     G("\\b" + FROMV + " " + ONLYW + "(?: (?:on|from|what's in|what is in|to|the text of|the facts in|the words of))? (" + NP + "|" + IT + ")"),
-    G("\\b(?:rel(?:y|ying|ied)|bas(?:e|ed|ing)(?: (?:it|this|that|them|everything|your \\w+|the \\w+))?|work(?:ing)?|draw(?:ing|n)?|go(?:ing)?|look(?:ing)?|pull(?:ing|ed)?|com(?:e|ing)|answer(?:ing)?|tak(?:e|ing|en)) " + ONLYW + " (?:up)?(?:on|from|off(?: of)?|at|to|in|by|with|out of) (" + NP + "|" + IT + ")"),
+    G("\\b(?:rel(?:y|ying|ied)|bas(?:e|ed|ing)(?: (?:it|this|that|them|everything|your \\w+|the \\w+|every (?:fact|point|entry|word)|each (?:fact|point|entry)))?|work(?:ing)?|draw(?:ing|n)?|go(?:ing)?|look(?:ing)?|pull(?:ing|ed)?|com(?:e|ing)|answer(?:ing)?|tak(?:e|ing|en)) " + ONLYW + " (?:up)?(?:on|from|off(?: of)?|at|to|in|by|with|out of) (" + NP + "|" + IT + ")"),
+    G("\\b(?:bas(?:e|ed|ing)|found|rest)(?: (?:it|this|that|them|everything|your \\w+|the \\w+))? (?:every |each |all )?(?:fact|point|entry|word|answer)s? (?:up)?on (" + NP + "|" + IT + ")(?: alone| only)?"),
     G("\\b" + ONLYW + " " + FROMV + " (?:what's in |what is in )?(" + NP + "|" + IT + ")"),
     G("\\b" + ONLYW + " (?:the|this|these|those|my|what)\\b(?: [\\w'-]+){0,4}? (?:attached|pasted|uploaded|enclosed|below|above|" + ISENT + ")"),
     // "Turn my outline into a motion. Use only my outline."
@@ -2388,7 +2391,7 @@ const Reader = (() => {
   const FITS = {
     client: new RegExp("\\b(?:letter|e-?mail|write|explain|tell|text|note|message|respond|help|let|describe|reply|translate)\\b[^|]{0,60}\\b" + CLIENTS + "|\\btranslat\\w+\\b[^|]{0,40}\\b(?:letter|client)\\b"),
     drafting: /\b(?:edit|proofread|polish|tighten|shorten|trim|condense|reword|rephrase|revise|rewrite|streamline|sharpen)\b[^|]{0,30}\b(?:motions?|reply|response|brief|memo\w*|argument|statement of facts|petition)\b|\b(?:write|draft|prepare|need|create|finish|redo|do|file)\b[^|]{0,30}\b(?:motions?|reply to the state|response to the state|opposition|petition|jury instructions?|instruction on|rule 20|settlement (?:conference )?memo\w*|sentencing memo\w*|mitigation memo\w*|proposed order|memorandum of points|letter to the (?:prosecutor|state|county attorney)|disclosure letter)\b|\brespond to the state's\b|\bargue for a judgment\b/,
-    research: /\b(?:find|any|which|what|need|look up|search|give me|get|locate|pull|link|read|compare|brief|check)\b[^|]{0,40}\b(?:cases?|case ?law|authority|authorities|precedents?|opinions?|citations?)\b(?! (?:file|review|agent|number|is|goes|against my))|\b[a-z][a-z'.-]+ v\.? [a-z]|\b(?:cite-?check|shepardize)\b|\b(?:does|is|can|do|are|may|must) (?:arizona|police|officers|the police|the law|a court|courts|it true|it legal|a (?:dog|search|warrant|blood|passenger)\w*)\b|\bunder (?:arizona|federal) law\b/,
+    research: /\b(?:find|any|which|what|need|look up|search|give me|get|locate|pull|link|read|compare|brief|check)\b[^|]{0,40}\b(?:cases?|case ?law|authority|authorities|precedents?|opinions?|citations?)\b(?! (?:file|review|agent|number|is|goes|against my))|\b[a-z][a-z'.-]+ v\.? [a-z]|\b(?:cite-?check|shepardize)\b|\b(?:does|is|can|do|are|may|must) (?:arizona|police|officers|the police|the law|a court|courts|it true|it legal|a (?:dog|search|warrant|blood|passenger)\w*)\b|\bunder (?:arizona|federal) law\b|\bwhat did the court (?:hold|decide)\b|\bthe court(?:'s)? holding\b|\bquote the holding\b/,
     brainstorm: new RegExp("\\b(?:voir dire|cross-?exam\\w*|cross questions|opening statement|(?:give|suggest|brainstorm|list|think|come up)[^|]{0,30}\\b(?:themes?|theories|objections|leads|angles|questions (?:for|to ask) (?:the |an? )?(?:\\w+ )?" + WITNESS + "))\\b|\\b(?:how do i|how should i|help me) cross\\b|\\bquestions for (?:the |an? )?(?:\\w+ )?" + WITNESS + "\\b|\\bobjections should\\b"),
     record: new RegExp("\\b(?:time ?line|chronolog\\w+|inconsisten\\w+|index (?:of|the|this)|catalog)\\b|\\b(?:compare|summari[sz]e|list|find|read|go through|pull|review|check|match|what does|what did|index|quote|tell me)\\b[^|]{0,90}\\b" + RECDOC + "\\b|\\bwhat (?:the |did the )?(?:\\w+ )?" + WITNESS + " (?:said|say|told)\\b|\\bstate (?:has )?(?:still )?not (?:disclosed|turned|given)\\b"),
   };
@@ -2535,7 +2538,7 @@ const Reader = (() => {
   function alerts(raw, where, type, skip = []) {
     const out = [], same = raw.replace(/[\u2018\u2019\u02BC\u2032\u201C\u201D\u2033\u00A0\u2011\u2013]/g, (c) => SAME[c]);
     // A placeholder in brackets is not a client detail, unless it holds a first and last name.
-    const open = same.replace(/\[[^\]\n]{0,80}\]/g, (x) => " ".repeat(x.length));
+    const open = same.replace(/\[[^\]\n]{0,80}\]|\{[^}\n]{0,80}\}|<[^>\n]{0,40}>/g, (x) => " ".repeat(x.length));
     const add = (id, name, a, b) => { while (/\s/.test(raw[a] || "")) a++; while (b > a && /[\s,;:]/.test(raw[b - 1])) b--; if (b > a && !out.some((o) => a < o.end && b > o.start)) out.push({ id, name, start: a, end: b, where }); };
     for (const d of DETAILS) { d.re.lastIndex = 0; let m; while ((m = d.re.exec(open))) { if (d.after && !d.after(open.slice(Math.max(0, m.index - 5), m.index))) { d.re.lastIndex = m.index + 1; continue; } add(d.id, d.name, m.index, m.index + m[0].length); } }
     let m; const filled = /\[(\p{Lu}\p{Ll}+) (\p{Lu}\p{Ll}+)\]/gu;
@@ -2602,7 +2605,7 @@ const Reader = (() => {
     for (let k = t.indexOf(" "); k >= 0; k = t.indexOf(" ", k + 1)) {
       if (!small(t.charCodeAt(k + 1))) continue; let a = k; while (a > 0 && k - a < 17 && small(t.charCodeAt(a - 1))) a--;
       if (k - a < 3 || k - a > 15 || a && /[\p{L}'@.-]/u.test(t[a - 1]) || !stranger(t.slice(a, k))) continue;
-      PAIR.lastIndex = a; const x = PAIR.exec(t); if (x && stranger(x[2]) && stranger(x[1])) { person(a, a + x[0].length, [x[1], x[2]]); k = a + x[0].length - 1; }
+      PAIR.lastIndex = a; const x = PAIR.exec(t); if (x && stranger(x[2]) && stranger(x[1])) { const near = t.slice(Math.max(0, a - 48), Math.min(t.length, a + x[0].length + 36)); if (new RegExp("\\b(?:" + RELATION + "|officer|detective|deputy)\\b", "i").test(near) || new RegExp("\\b(?:" + DOES + ")\\b").test(t.slice(a, Math.min(t.length, a + x[0].length + 24))) || SURNAMES.has(x[1]) || SURNAMES.has(x[2]) || FIRSTS.has(x[1]) || FIRSTS.has(x[2])) { person(a, a + x[0].length, [x[1], x[2]]); k = a + x[0].length - 1; } }
     }
     return out.sort((a, b) => a.start - b.start);
   }
@@ -2695,7 +2698,7 @@ const Reader = (() => {
   const LAWJOB = /\b(?:legal|law) (?:arguments?|sections?|analysis|standards?|memo\w*|framework|authorit\w+)\b|\bargument section\b|\bmemo(?:randum)? (?:of|on) (?:the )?(?:law|points)\b|\bpoints and authorities\b|\bstandard of review\b|\bstatement of (?:the )?law\b|\b(?:sections?|paragraphs?|part) (?:on|about|stating) the (?:law|legal|rule|standard|test)\b/;
 
   // Common short words in other languages, used only to notice a prompt that is not in English.
-  const FOREIGN = /^(el|la|los|las|del|que|para|por|una|con|como|pero|sus|esta|este|entre|cuando|muy|sin|sobre|también|hasta|hay|donde|desde|todo|ellos|eso|esto|qué|cada|informe|juez|resume|resumen|página|não|uma|são|você|les|des|une|est|pour|avec|dans|qui|sur|pas|vous|cette|il|di|che|della|per|sono|der|die|und|das|nicht|mit|ist|ein|eine|für|auf|zu|sie|bitte)$/iu;
+  const FOREIGN = /^(el|la|los|las|del|que|para|por|una|con|como|pero|sus|esta|este|entre|cuando|muy|sin|sobre|también|hasta|hay|donde|desde|todo|ellos|eso|esto|qué|cada|informe|juez|resume|resumen|página|usando|escribe|carta|cliente|notas|nivel|grado|oferta|solo|mis|apenas|relatório|relatorio|ponto|resuma|policial|não|uma|são|você|les|des|une|est|pour|avec|dans|qui|sur|pas|vous|cette|il|di|che|della|per|sono|der|die|und|das|nicht|mit|ist|ein|eine|für|auf|zu|sie|bitte)$/iu;
   const FUNC = /^(the|a|an|to|of|and|in|for|with|is|it|you|me|i|my|that|this|on|from|as|be|are|or|if|not|by|at|each|every|what|which|so|do|any|then|before|after|only|your|it's|we|our|was|were|has|have|will|would|can)$/i;
   // A bracket that tells the writer what to put there is a blank. "[CLIENT]" and "[page]" stand for a fact.
   const BLANK = /\[(?:[^\]\n]*(?:\.\.\.|\u2026|\/|;|\?)[^\]\n]*|(?:paste|insert|add|type|fill|put|attach|describe|name (?:the|your|a|an|it|each|who|of)|state|say|your|who|what|which|when|where|why|how|list|the (?:job|topic|issue|question|document)|a short|an example|example|something|topic|issue|reader|purpose|kind|type)\b[^\]\n]*|\s*_*\s*)\]/gi;
@@ -2704,6 +2707,8 @@ const Reader = (() => {
   const STEP = /^(?:(?:please|but|and|then) )*first,? /, HOLDS = /\b(?:wait|stop|hold off|pause|check with me|my ok|my okay|before you (?:go|write|draft|finish|start|continue|build|suggest))\b/;
   const jobsAsked = (segs) => tasksOf(segs, false).filter((c) => !(STEP.test(c.t) && segs.some((y) => y.n > c.n && y.s <= c.s + 1 && HOLDS.test(y.t))) && !/^(?:for )?(?:each|every)\b/.test(segs.find((y) => y.s === c.s).t) && !/^write for (?:a|an|the|my|our|someone|people)\b/.test(c.t));
 
+  // Markdown marks, list numbers, and code fences are layout. They stay the same length, so a highlight still lands on the words the writer typed.
+  const plainMarks = (s) => s.replace(/```/g, "   ").replace(/\*\*|__/g, "  ").replace(/(^|\n)([ \t]*)(#{1,6})([ \t]+)/g, (m, a, b, h, sp) => a + b + " ".repeat(h.length) + sp).replace(/(^|\n)([ \t]*)([-*]|\d{1,2}[.)])([ \t]+)/g, (m, a, b, mark, sp) => a + b + " ".repeat(mark.length) + sp);
   function read(type, prompt, material, over) {
     const raw = String(prompt || ""), box = String(material || "").trim(), say = over || {};
     // A line with an unfilled blank earns nothing: its words are taken out before the reading.
@@ -2718,7 +2723,7 @@ const Reader = (() => {
       unfilled.push({ start: b.index, end: b.index + b[0].length, text: b[0] });
     }
     const spare = (s) => { let o = s; for (const [a, e] of cutOut) o = o.slice(0, a) + " ".repeat(e - a) + o.slice(e); return o; };
-    const N = normal(spare(raw)), rawT = N.raw, low = N.low, typed = N.span;
+    const N = normal(spare(raw)), rawT = plainMarks(N.raw), low = plainMarks(N.low), typed = N.span;
     const openPaste = unfilled.some((u) => /^\[\s*(?:paste|attach|insert|add|put|upload|copy)\b/i.test(u.text));
     let { t: shown, mats, guess } = hide(low, rawT, openPaste);
     // A prompt holds a request. When the only one stands in a paragraph set aside by its sound alone, that paragraph is the writer's: "Write a letter to [CLIENT]… Use only the offer."
@@ -2807,10 +2812,16 @@ const Reader = (() => {
     const plain = rawT.trim().split(/\s+/).filter(Boolean), tw = plain.length; let salad = false, foreign = false;
     if (tw >= 6 && tw < 4000) {
       const f = plain.filter((x) => FUNC.test(x.replace(/[^A-Za-z']/g, ""))).length / tw, o = plain.filter((x) => FOREIGN.test(x.replace(/[^\p{L}']/gu, ""))).length / tw;
-      foreign = f < 0.08 && o >= 0.15;
+      const foreignHits = plain.filter((x) => FOREIGN.test(x.replace(/[^\p{L}']/gu, ""))).length;
+      foreign = f < 0.08 && (o >= 0.12 || foreignHits >= 3 && o >= 0.08);
       salad = !foreign && tw >= 15 && f < 0.12 && (rawT.match(/[.:;,?!]/g) || []).length < tw / 15 && !tasks.some((c) => c.mood === "do" && c.obj.split(" ").length > 2 && /\b(?:the|a|my|each|every|his|her)\b/.test(c.obj));
       if (salad) extra.push({ max: 4, why: "salad" });
     }
+    // Scoring words with no real job: "quote page cite table format audience."
+    const bag = rawT.toLowerCase().match(/[a-z]+/g) || [], packed = bag.filter((w) => /^(?:quotes?|quotations?|cites?|citations?|pages?|tables?|formats?|audiences?|gaps?|verify|examples?|jurisdictions?|bullets?|headings?|only|attached|reports?|transcripts?|sources?)$/.test(w)).length;
+    if (!foreign && bag.length >= 8 && packed / bag.length >= 0.5 && !/\b(?:inconsisten\w*|discrepan\w*|holding|suppress\w*|letter|cross|plea|summar\w*|compar\w*|chronolog\w*|motion|questions?)\b/.test(rawT)) { salad = true; extra.push({ max: 4, why: "salad" }); }
+    // The prompt is built for another kind of work. The page says so, and the score under the chosen kind stops at 6 until the writer switches or keeps it.
+    if (fits && !say.stay) extra.push({ max: 6, why: "type" });
     // What the writer has settled: a warning that does not apply, or a part already said in words the page did not read.
     const off = say.off || {}, said = say.said || {}, textOf = (sp) => raw.slice(sp[0], sp[1]).toLowerCase().replace(/\s+/g, " ").trim();
     const place = (w) => { const span = typed(w.span); return { id: w.id, span, words: textOf(span), c: w.c }; };
