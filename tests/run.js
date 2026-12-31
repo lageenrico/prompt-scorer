@@ -7,6 +7,7 @@
 const fs = require("fs");
 const path = require("path");
 const { corpus } = require("./stress-corpus");
+const { corpus: heldout } = require("./heldout-corpus");
 
 const root = path.resolve(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
@@ -49,12 +50,15 @@ function scoreCase(c, label) {
   let ok = r.score >= c.min && r.score <= c.max;
   if (c.foreign && !r.foreign) ok = false;
   if (c.maxMs && ms > c.maxMs) ok = false;
+  if (c.forbidCap && r.cap && r.cap.why === c.forbidCap) ok = false;
+  if (c.notSalad && r.salad) ok = false;
+  if (c.keepWord && !(r.segs || []).map((s) => s.t).join(" ").includes(c.keepWord.toLowerCase())) ok = false;
   const line = `${label}${c.id}: score ${r.score} (expected ${c.min}-${c.max}) ${c.reason}`;
   if (ok) console.log("ok    " + line);
   else fail(line + ` | band ${r.band}; cap ${r.cap && r.cap.why}; fits ${r.fits || "none"}; foreign ${!!r.foreign}; ${ms.toFixed(1)}ms`);
 }
 
-const MASK = { case: "[CASE NUMBER]", booking: "[BOOKING NUMBER]", ssn: "[SSN]", birth: "[DATE OF BIRTH]", phone: "[PHONE]", email: "[EMAIL]", address: "[ADDRESS]", name: "[NAME]" };
+const MASK = Advice.MASK;
 function withPlaceholders(text, alerts, where) {
   let out = String(text || "");
   for (const a of alerts.filter((x) => x.where === where).sort((x, y) => y.start - x.start)) out = out.slice(0, a.start) + (MASK[a.id] || "[DETAIL]") + out.slice(a.end);
@@ -83,7 +87,9 @@ function idCase(c, label) {
     scoreOk = held.score === r.score;
     scoreNote = ` score ${r.score} vs placeholders ${held.score}`;
   }
-  const warnOk = (r.alerts || []).length ? html.includes("Finding nothing does not mean the prompt is safe to use.") : true;
+  // The note under the score has to match what was found, and a clean check must not read as a clearance.
+  const notes = Advice.notices(r), said = notes.map((n) => n.id);
+  const warnOk = said.includes((r.alerts || []).length ? "details" : "clean") && notes.some((n) => n.p.includes("does not mean the prompt is safe to use"));
   const ok = !missing.length && !extra.length && !unexpected.length && scoreOk && warnOk;
   const line = `${label}${c.id}: found [${ids.join(", ") || "none"}]${(r.alerts || []).length ? `; warning on;${scoreNote}` : ""}`;
   if (ok) console.log("ok    " + line);
@@ -94,6 +100,9 @@ for (const c of battery.scoring || []) scoreCase(c, "");
 for (const c of battery.identifiers || []) idCase(c, "");
 for (const c of stress.scoring || []) scoreCase(c, "stress ");
 for (const c of stress.identifiers || []) idCase(c, "stress ");
+const held = heldout();
+for (const c of held.scoring || []) scoreCase(c, "heldout ");
+for (const c of held.identifiers || []) idCase(c, "heldout ");
 
 for (const c of stress.feedback || []) {
   ran++;
@@ -172,6 +181,19 @@ ran++;
   if (r.score >= 7 && r.score <= 10 && !(r.alerts || []).length) console.log(`ok    sample prompt: score ${r.score}`);
   else fail(`sample prompt: score ${r.score}; alerts ${(r.alerts || []).map((a) => a.id).join(",") || "none"}`);
 }
+
+require("./round2")(Reader, Advice, html, (ok, name, detail) => {
+  ran++;
+  const line = `round two ${name.replace(/\s+/g, " ")}`;
+  if (ok) console.log("ok    " + line);
+  else fail(`${line} | ${detail}`);
+});
+
+require("./redteam")(Reader, Advice, (ok, name, detail) => {
+  ran++;
+  if (ok) console.log("ok    " + name);
+  else fail(`${name} | ${detail}`);
+});
 
 console.log(`\n${ran - failed} passed, ${failed} failed, ${ran} run`);
 process.exit(failed ? 1 : 0);
