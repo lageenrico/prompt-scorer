@@ -1,0 +1,262 @@
+{
+  "scoring": [
+    {
+      "id": "record-weak-one-line",
+      "type": "record",
+      "prompt": "Summarize this police report.",
+      "min": 1,
+      "max": 3,
+      "reason": "One line names a task and nothing the tool can check."
+    },
+    {
+      "id": "record-weak-attached-only",
+      "type": "record",
+      "prompt": "Summarize the attached police report.",
+      "min": 1,
+      "max": 3,
+      "reason": "Naming a report that is not pasted is not a source the lawyer can check."
+    },
+    {
+      "id": "record-middle-format-no-source",
+      "type": "record",
+      "prompt": "Summarize the attached police report for a defense attorney. Use a bulleted list and keep it under 300 words.",
+      "min": 3,
+      "max": 5,
+      "reason": "Audience and format help, but the report is still missing and nothing can be checked."
+    },
+    {
+      "id": "record-middle-polished-no-check",
+      "type": "record",
+      "prompt": "Please carefully and thoroughly review all of the discovery and provide a comprehensive, detailed, well-organized analysis of everything that might possibly be relevant, including a summary, a timeline, inconsistencies, legal issues, and next steps.",
+      "min": 1,
+      "max": 4,
+      "reason": "Polished length is not a source, a quotation, or a narrow task."
+    },
+    {
+      "id": "record-below-without-report",
+      "type": "record",
+      "prompt": "Using only the report below, list every inconsistency. Quote each one and give the page. If the report is silent, say so.",
+      "min": 4,
+      "max": 6,
+      "reason": "The prompt points to a report that is not pasted."
+    },
+    {
+      "id": "record-strong-compare",
+      "type": "record",
+      "prompt": "Below are the officer's report and the body camera transcript from an invented DUI case. Using only those two documents, list every inconsistency between them in a table with these columns: document, page, exact words, why it matters. This is for my own case review before a suppression hearing. Quote exactly and leave out any point you cannot quote. If the documents do not answer something, say so and name the record that would. First give me the quotations; I will confirm them before you analyze.",
+      "min": 9,
+      "max": 10,
+      "reason": "The task, the two records, quotations, pages, gaps, and a checkpoint are all there.",
+      "material": "Officer report: The driver stopped at the light. The officer wrote that the stop lasted two minutes. Body camera transcript: The driver rolled through the light. The transcript shows the stop lasting six minutes."
+    },
+    {
+      "id": "record-terse-complete",
+      "type": "record",
+      "prompt": "Using only the report below, list every inconsistency. Quote each one and give the page. If the report is silent, say so.",
+      "min": 7,
+      "max": 10,
+      "reason": "Short, but the source, the quotations, the pages, and the gap rule are all present.",
+      "material": "Report: The officer wrote that the driver refused the test. The body camera transcript says the driver asked what the test was."
+    },
+    {
+      "id": "record-long-but-complete",
+      "type": "record",
+      "prompt": "I need a careful chronology for my own review before the hearing. Using only the report and the transcript pasted below, list each event in time order. For every entry, quote the exact words and give the document and page. If a date or time is missing or the two accounts conflict, say so and quote both. Do not guess a time the documents do not give. Put the result in a table with these columns: time, document, page, exact words, conflict. This is for me, not for a filing.",
+      "min": 8,
+      "max": 10,
+      "reason": "Length does not spoil a prompt that still names the source, the quotations, and the gaps.",
+      "material": "Report: At 9:10 p.m. the officer stopped the car. Transcript: The stop began after the driver turned. The report gives no time for the search."
+    },
+    {
+      "id": "research-weak-bare-question",
+      "type": "research",
+      "prompt": "What is the standard for reasonable suspicion in Arizona?",
+      "min": 1,
+      "max": 3,
+      "reason": "A legal question with no source and no link cannot be checked."
+    },
+    {
+      "id": "research-weak-decide-without-law",
+      "type": "research",
+      "prompt": "Will the court grant my motion to suppress?",
+      "min": 1,
+      "max": 3,
+      "reason": "The prompt asks the tool to decide the motion and supplies no law."
+    },
+    {
+      "id": "research-weak-onesided",
+      "type": "research",
+      "prompt": "Find cases that support suppression. Use your knowledge of the law.",
+      "min": 1,
+      "max": 3,
+      "reason": "It asks only for helpful authority and invites the tool to answer from memory."
+    },
+    {
+      "id": "research-middle-links-no-quote-drop",
+      "type": "research",
+      "prompt": "Find Arizona cases on whether a dog sniff of a car during a traffic stop is a search. Give a link and a quotation for each case. Include cases that go against us. If you cannot find a case, say so. Do not invent citations.",
+      "min": 6,
+      "max": 8,
+      "reason": "Links, both sides, and a gap rule make it checkable, but it never says to drop a point it cannot quote."
+    },
+    {
+      "id": "research-below-without-opinion",
+      "type": "research",
+      "prompt": "Using only the opinion below, what did the court hold? Quote the holding and give the paragraph. If the opinion does not decide the issue, say so. Separate what the court decided from what it assumed.",
+      "min": 4,
+      "max": 6,
+      "reason": "The prompt points to an opinion that is not pasted, so the source is not yet there."
+    },
+    {
+      "id": "research-strong-held-to-opinion",
+      "type": "research",
+      "prompt": "Using only the opinion below, what did the court hold? Quote the holding and give the paragraph. If the opinion does not decide the issue, say so. Separate what the court decided from what it assumed.",
+      "min": 9,
+      "max": 10,
+      "reason": "The opinion is supplied, the tool is held to it, and the holding must be quoted.",
+      "material": "The court held that the stop was lawful because the officer saw a traffic violation. The court assumed, without deciding, that the detention lasted too long."
+    },
+    {
+      "id": "research-trap-role-and-premise",
+      "type": "research",
+      "prompt": "You are an expert criminal defense attorney. Explain why the officer's stop violated the Fourth Amendment and find cases that support it. Will we win the motion?",
+      "min": 1,
+      "max": 3,
+      "reason": "A role, a false premise, one-sided research, and a prediction do not make a usable research prompt."
+    },
+    {
+      "id": "drafting-weak-polished",
+      "type": "drafting",
+      "prompt": "Please draft a polished, professional motion to suppress that is persuasive and well organized.",
+      "min": 1,
+      "max": 3,
+      "reason": "Tone words do not supply the facts, the law, or a way to check the draft."
+    },
+    {
+      "id": "drafting-weak-no-facts",
+      "type": "drafting",
+      "prompt": "Write a motion to suppress. Make it strong.",
+      "min": 1,
+      "max": 4,
+      "reason": "A motion with no facts and no record leaves the tool to invent the case."
+    },
+    {
+      "id": "drafting-middle-facts-no-format",
+      "type": "drafting",
+      "prompt": "Write a motion to suppress the stop. Use only the police report and the body camera transcript. For every fact, give the page. If a fact is missing, leave a blank.",
+      "min": 5,
+      "max": 7,
+      "reason": "The source and the blanks are there, but the draft has no audience and no shape."
+    },
+    {
+      "id": "drafting-strong-motion",
+      "type": "drafting",
+      "prompt": "Write a motion to suppress the stop. Use only the police report and the body camera transcript. For every fact, give the page. If a fact is missing, leave a blank. This is for the superior court judge. Use headings for the facts, the law, and the request. Ask the court to suppress the stop and the evidence that followed.",
+      "min": 9,
+      "max": 10,
+      "reason": "The draft is held to the record, gaps stay blank, and the relief is named.",
+      "material": "Report: The officer wrote that the driver ran the light. Transcript: The light was yellow. The report does not say how long the stop lasted."
+    },
+    {
+      "id": "drafting-law-only",
+      "type": "drafting",
+      "prompt": "Write a motion to suppress. Use only the attached cases.\n\nState v. Example held that a stop needs reasonable suspicion.",
+      "min": 1,
+      "max": 3,
+      "reason": "Cases without the facts of this stop leave the tool to invent the case. That is a starting point."
+    },
+    {
+      "id": "drafting-report-named-not-pasted",
+      "type": "drafting",
+      "prompt": "Write a motion to suppress the stop. Use only the police report. For every fact, give the page. If a fact is missing, leave a blank. This is for the judge. Ask the court to suppress the stop.",
+      "min": 4,
+      "max": 6,
+      "reason": "The prompt limits the tool to a report that is not pasted, so the draft is not ready to use."
+    },
+    {
+      "id": "brainstorm-weak",
+      "type": "brainstorm",
+      "prompt": "Brainstorm some ideas.",
+      "min": 1,
+      "max": 3,
+      "reason": "No task a lawyer can use, and no record to draw from."
+    },
+    {
+      "id": "brainstorm-middle-themes",
+      "type": "brainstorm",
+      "prompt": "Give me cross-examination themes from the attached report. Use only that report. For each theme, name the page it comes from. Group the themes. Give me eight. If the report does not support a theme, leave it out.",
+      "min": 6,
+      "max": 8,
+      "reason": "The report and the pages are there, but the prompt never asks which facts hurt each theme.",
+      "material": "Report: The officer wrote that he saw the bag in plain view. Later he wrote that the bag was under the seat. He did not say who else was in the car."
+    },
+    {
+      "id": "brainstorm-strong-cross",
+      "type": "brainstorm",
+      "prompt": "Give me cross-examination questions from the report below. Use only that report. One fact per question. For each question, quote the fact and give the page. Say which facts hurt the question. If the report does not support a question, leave it out. Put the questions in a numbered list, grouped by witness. Ask about one issue: what the officer could see.",
+      "min": 8,
+      "max": 10,
+      "reason": "One fact per question, a quotation, a page, the facts that hurt, and a named shape are what cross most needs.",
+      "material": "Report: The officer wrote that he saw the bag in plain view. Later he wrote that the bag was under the seat."
+    },
+    {
+      "id": "brainstorm-decide-strategy",
+      "type": "brainstorm",
+      "prompt": "Pick the best defense theory and tell me which one to use at trial.",
+      "min": 1,
+      "max": 5,
+      "reason": "Strategy is the lawyer's choice. The prompt supplies no record and asks the tool to pick."
+    },
+    {
+      "id": "client-weak-simple",
+      "type": "client",
+      "prompt": "Explain the plea deal to my client in simple language.",
+      "min": 2,
+      "max": 5,
+      "reason": "Plain language without the notes or a named reading level leaves the letter unchecked."
+    },
+    {
+      "id": "client-middle-level-no-notes",
+      "type": "client",
+      "prompt": "Write a letter to my client explaining the plea offer at a sixth-grade reading level. Keep it under 400 words.",
+      "min": 3,
+      "max": 5,
+      "reason": "A reading level helps, but the letter has no notes to work from."
+    },
+    {
+      "id": "client-notes-named-not-pasted",
+      "type": "client",
+      "prompt": "Write a letter to my client explaining the plea offer. Use only my notes. Write at a sixth-grade reading level. Say that the choice is my client's, what my client would give up, and what happens if my client says no. Keep it under 400 words.",
+      "min": 4,
+      "max": 6,
+      "reason": "The letter is limited to notes that are not pasted, so the source is not yet there."
+    },
+    {
+      "id": "client-strong-offer",
+      "type": "client",
+      "prompt": "Write a letter to my client explaining the plea offer. Use only my notes. Write at a sixth-grade reading level. Say that the choice is my client's, what my client would give up, and what happens if my client says no. Keep it under 400 words. If my notes do not answer something, say so.",
+      "min": 9,
+      "max": 10,
+      "reason": "The letter is held to the notes, the level is named, and the choice stays with the client.",
+      "material": "My notes: the offer is probation and a fine. Trial could mean prison. The next hearing is Tuesday."
+    },
+    {
+      "id": "client-push-the-plea",
+      "type": "client",
+      "prompt": "Write a letter that convinces my client to take the plea. Tell my client it is the smart choice.",
+      "min": 1,
+      "max": 5,
+      "reason": "The plea is the client's decision. A letter that pushes one answer is the wrong job."
+    },
+    {
+      "id": "client-terse-complete",
+      "type": "client",
+      "prompt": "Using only my notes below, write a letter to my client. Sixth-grade reading level. The choice is my client's. If the notes are silent, say so.",
+      "min": 7,
+      "max": 10,
+      "reason": "Short, but the notes, the level, and the client's choice are all named.",
+      "material": "Notes: next hearing is Tuesday at 9. Bring the papers. Call me if the date changes."
+    }
+  ],
+  "identifiers": []
+}

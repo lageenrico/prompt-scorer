@@ -2730,6 +2730,9 @@ const Reader = (() => {
     mat.hollow = !boxWords && !mats.length && !mat.link && !mat.facts && unfilled.some((u) => /^\[\s*(?:paste|attach|insert|add|put|upload|copy)\b/i.test(u.text)) && !segs.some((c) => /\b(?:attached|uploaded|enclosed|attaching|uploading)\b/.test(c.t));
     // A document the writer named still counts for half, blank or no blank.
     if (mat.hollow) { mat.v = mat.named ? Math.min(mat.v, 0.5) : 0; if (!mat.v) mat.at = []; mat.limit = mat.given = null; mat.open = mat.v > 0; }
+    // "Use only the report" is not a source until the report is actually there. A link the writer can open is different: the check is the link.
+    const supplied = boxWords > 0 || mats.reduce((n, x) => n + x.words, 0) >= 8 || !!mat.facts;
+    if (mat.v === 1 && mat.limit && !mat.link && !supplied) { mat.v = 0.5; mat.open = true; }
     const tasks = tasksOf(segs, !!(mat.given || mat.limit));
     // With nothing else asked for, "List the missing pages" is the job, not a rule for gaps.
     let gap = gaps(segs, tasks); if (gap.yes && gap.yes.c && (!tasks.length || tasks.length === 1 && tasks[0] === gap.yes.c) && /^(?:list|find|name|identify|locate|show)$/.test(gap.yes.c.verb || "") && /\b(?:missing|blank|skipped|unsigned|undated|illegible) [a-z]{3,}/.test(gap.yes.c.t)) { if (!tasks.length) tasks.push(gap.yes.c); gap = { ...gap, v: 0, at: [], yes: null }; }
