@@ -54,7 +54,7 @@ function scoreCase(c, label) {
   else fail(line + ` | band ${r.band}; cap ${r.cap && r.cap.why}; fits ${r.fits || "none"}; foreign ${!!r.foreign}; ${ms.toFixed(1)}ms`);
 }
 
-const MASK = { case: "[CASE NUMBER]", booking: "[BOOKING NUMBER]", ssn: "[SSN]", birth: "[DATE OF BIRTH]", phone: "[PHONE]", email: "[EMAIL]", address: "[ADDRESS]", name: "[NAME]" };
+const MASK = Advice.MASK;
 function withPlaceholders(text, alerts, where) {
   let out = String(text || "");
   for (const a of alerts.filter((x) => x.where === where).sort((x, y) => y.start - x.start)) out = out.slice(0, a.start) + (MASK[a.id] || "[DETAIL]") + out.slice(a.end);
@@ -83,7 +83,9 @@ function idCase(c, label) {
     scoreOk = held.score === r.score;
     scoreNote = ` score ${r.score} vs placeholders ${held.score}`;
   }
-  const warnOk = (r.alerts || []).length ? html.includes("Finding nothing does not mean the prompt is safe to use.") : true;
+  // The note under the score has to match what was found, and a clean check must not read as a clearance.
+  const notes = Advice.notices(r), said = notes.map((n) => n.id);
+  const warnOk = said.includes((r.alerts || []).length ? "details" : "clean") && notes.some((n) => n.p.includes("does not mean the prompt is safe to use"));
   const ok = !missing.length && !extra.length && !unexpected.length && scoreOk && warnOk;
   const line = `${label}${c.id}: found [${ids.join(", ") || "none"}]${(r.alerts || []).length ? `; warning on;${scoreNote}` : ""}`;
   if (ok) console.log("ok    " + line);
@@ -172,6 +174,13 @@ ran++;
   if (r.score >= 7 && r.score <= 10 && !(r.alerts || []).length) console.log(`ok    sample prompt: score ${r.score}`);
   else fail(`sample prompt: score ${r.score}; alerts ${(r.alerts || []).map((a) => a.id).join(",") || "none"}`);
 }
+
+require("./round2")(Reader, Advice, html, (ok, name, detail) => {
+  ran++;
+  const line = `round two ${name.replace(/\s+/g, " ")}`;
+  if (ok) console.log("ok    " + line);
+  else fail(`${line} | ${detail}`);
+});
 
 console.log(`\n${ran - failed} passed, ${failed} failed, ${ran} run`);
 process.exit(failed ? 1 : 0);
