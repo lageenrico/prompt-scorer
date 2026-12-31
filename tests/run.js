@@ -164,5 +164,14 @@ for (const [i, prompt] of junk.entries()) {
   }
 }
 
+ran++;
+{
+  const prompt = "Using only the report below, list every inconsistency about [CLIENT]. Quote each one and give the page. If the report is silent, say so. This is for my own review.";
+  const material = "Report: The officer wrote that the driver stopped. The transcript says the driver rolled through the light.";
+  const r = Reader.read("record", prompt, material);
+  if (r.score >= 7 && r.score <= 10 && !(r.alerts || []).length) console.log(`ok    sample prompt: score ${r.score}`);
+  else fail(`sample prompt: score ${r.score}; alerts ${(r.alerts || []).map((a) => a.id).join(",") || "none"}`);
+}
+
 console.log(`\n${ran - failed} passed, ${failed} failed, ${ran} run`);
 process.exit(failed ? 1 : 0);

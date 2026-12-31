@@ -237,15 +237,16 @@ footer>div{border-top:1px solid var(--grey);padding-top:14px}
 <section class="more" id="writehelp">
 <p class="sec-k">Before you score</p>
 <h2>Use AI to help write the prompt</h2>
-<p>If you are stuck, you can ask a tool to help write the prompt, then paste that prompt here and score it. Three ways to ask:</p>
+<p>If you are stuck, ask a tool to help write the prompt, then paste that prompt here and score it. Three ways to ask:</p>
 <ul>
 <li>Ask the tool to interview you about the task, one question at a time, and then draft the prompt.</li>
 <li>Paste a draft prompt and ask the tool to critique it and rewrite it.</li>
 <li>Paste notes, with placeholders instead of client details, and ask the tool to turn them into a structured prompt.</li>
 </ul>
-<p>The template below does the first of those. Copy it into the tool, answer its questions, then bring the prompt it drafts back to this page.</p>
+<p>The template below covers all three. Copy it into the tool, answer or paste what it asks for, then bring the prompt it drafts back to this page and score it.</p>
 <pre id="guideTpl"></pre>
-<div class="row"><button type="button" data-do="copyhelp">Copy the template</button><span class="note" id="guidecopy" role="status"></span></div>
+<div class="row"><button type="button" data-do="copyhelp">Copy the template</button><button type="button" data-do="samplehelp">Score a sample prompt</button><span class="note" id="guidecopy" role="status"></span></div>
+<p>The sample uses invented facts and the placeholder [CLIENT]. It is one prompt the template might lead to. Score it here, then change it for the task in front of you.</p>
 <p><b>Read the draft yourself.</b> The rewritten prompt still needs your review. The tool can add assumptions or facts that are not in the record. Before you enter client identifiers, or other facts that could identify a specific client, be sure you are using an office-approved enterprise account. This page’s score still only checks how the prompt is built. It cannot tell whether you asked the right question, and any answer still needs checking.</p>
 </section>
 
@@ -4524,6 +4525,7 @@ const Words = (() => {
     async copyfull() { const ok = await copy(res.A.rewrite); $("copied2").textContent = ok ? "Copied." : "Copy is not available here. Select the text and copy it."; },
     async copyhelp() { const ok = await copy(HELP); $("helpcopy").textContent = ok ? "Copied." : "Copy is not available here. Select the template and copy it."; if ($("guidecopy")) $("guidecopy").textContent = $("helpcopy").textContent; },
     openhelp(b) { const d = $("prompthelp"); if (d) { d.open = true; d.scrollIntoView({ block: "nearest" }); const s = d.querySelector("summary"); if (s) s.focus({ preventScroll: true }); } if (b) b.blur(); },
+    samplehelp() { $("ptask").innerHTML = ""; start(SAMPLE.prompt, "record", "The sample took the place of your prompt."); mat.value = SAMPLE.material; $("matbox").open = true; score({ count: true, move: true, say: true }); },
     usefull() { if (!current()) return; const before = keep(), t = res.A.rewrite, as = res.A.rewriteAs; over = { ...fresh(), off: { detail: over.off.detail || [] } }; put(t, null, as); open["f-full"] = false; changed(before, "This is now your prompt.", 0); },
     edit() { box.focus({ preventScroll: true }); glide(box, "center"); },
   };
@@ -4541,7 +4543,8 @@ const Words = (() => {
   $("examples").innerHTML = W.EXAMPLES.map((e, i) => `<button type="button" data-i="${i}">${esc(e[0])}</button>`).join("");
   $("examples").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (!b) return; const e = W.EXAMPLES[+b.dataset.i]; $("ptask").innerHTML = ""; start(e[2], e[1], "The example took the place of your prompt."); score({ count: true, move: true, say: true }); });
   $("go").addEventListener("click", () => { DO.nopick(); if (!box.value.trim()) { blank(); empty(); return; } tell(); score({ count: true, move: true, say: true }); });
-  const HELP = "Help me write a prompt for a legal task. Do not invent facts.\n\nAsk me one question at a time about:\n- the kind of task: record review, legal research, drafting, brainstorm, or a client letter\n- what I want back\n- what material I will give the tool\n- who will read the answer\n- how I will check the answer\n\nWhen you have enough, draft the prompt. Use placeholders such as [CLIENT], [DATE], and [CASE NUMBER]. Do not add facts I have not given you. If something is missing, leave a blank and say so.\n\nMy notes, with no client identifiers: [paste notes, or say that you will interview me]";
+  const HELP = "Help me write or improve a prompt for a legal task. Do not invent facts. Use placeholders such as [CLIENT], [DATE], and [CASE NUMBER].\n\nDo one of these:\n1. Interview me. Ask one question at a time about the kind of task, what I want back, what material I will give the tool, who will read the answer, and how I will check the answer. Then draft the prompt.\n2. Critique the draft prompt below and rewrite it. Say what was missing.\n3. Turn the notes below into a structured prompt.\n\nIf something is missing, leave a blank and say so. Do not add facts I have not given you.\n\nDraft prompt or notes, with no client identifiers: [paste here, or say that you will interview me]";
+  const SAMPLE = { prompt: "Using only the report below, list every inconsistency about [CLIENT]. Quote each one and give the page. If the report is silent, say so. This is for my own review.", material: "Report: The officer wrote that the driver stopped. The transcript says the driver rolled through the light." };
   if ($("helptpl")) $("helptpl").textContent = HELP;
   if ($("guideTpl")) $("guideTpl").textContent = HELP;
   $("clear").addEventListener("click", () => { $("ptask").innerHTML = ""; start("", type, "Cleared."); blank(); box.focus(); });
