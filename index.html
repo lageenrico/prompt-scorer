@@ -1800,7 +1800,7 @@ const Reader = (() => {
   const TERM = /\b(?:prison|jail|doc|custody credit|sentenc\w*|convict\w*|plea|pleads?|deal|offer|probation|parole|fac(?:e|es|ing)|looking at|hanging|on the (?:table|line)|at stake|expos\w+|lock(?:s|ed|ing)? (?:him |her |them |my client |the client )?up|good behavior|puts? (?:him |her |them |my client |the client )?away|away for|go(?:es)? away|be (?:gone|away)|behind bars|gets? out(?! of (?:the|his|her|my|a|their) \w+)|(?:is|be|are|he's|she's) out\b(?! of (?:the|his|her) )|out of (?:custody|prison|jail)|talking about|presumptive|mitigated|stack\w*|consecutive\w*|concurrent\w*|on a violation|revok\w*|class (?:[1-6]|one|two|three|four|five|six)|if (?:he|she|they|we|my client|the client) (?:\w+ )?(?:loses?|pleads?|is convicted|goes to trial|takes?|gets? (?:convicted|revoked))|(?:judge|court) (?:\w+ )?(?:sentences?|impos\w+|puts? (?:him|her|them)|(?:gives?|hands?|adds?) (?:him|her|them|my client|the client|the defendant|down)))\b/;
   const HISTIME = new RegExp("^ ?(?:off |credit |extra )?(?:is|are|will|would|could|can|might|may|does|do|should|must) (?:he|she|they|my client|the client|our client|my guy|the defendant|\\[client name\\]) (?:(?:\\w+ly|still|likely|have to|has to|going to|gonna|need to) )*(?:get|do|doing|serve|serving|spend|spending|sit|stay|owe|pull|draw|catch|end up|go|going|away|have\\b(?! (?:with|on|in|at|before|between|for)\\b)|be in\\b(?! (?:the|a|his|her)\\b))\\b|^ ?(?:he|she|they|my client|the client|our client|my guy|the defendant)(?:'ll|'d| will| would| could| can| might| may| has to| must)(?: \\w+ly| have to)? (?:get|do|serve|spend|sit|stay|owe|pull|draw|catch|end up|go|be in)\\b|^ ?(?:is|are|would be|could be) (?:the|his|her) (?:\\w+ )?(?:min(?:imum)?|max(?:imum)?|range|term|exposure)\\b|^ ?(?:does|do|will|would|could|can|is|are|might) (?:(?:a|an|the|each|every|this|that|these|those|his|her|one|two|both|all) )?(?:[\\w'-]+ ){0,3}?(?:charges?|counts?|offenses?|felon\\w+|misdemeanors?|crimes?|allegations?|priors?|convictions?|enhancements?|statutes?|violations?)\\b[^|]*\\b(?:carr(?:y|ies)|adds?|means?|brings?|gets?|costs?|runs?|worth|be)\\b|^ ?(?:does|will|would|could|can|might) (?:it|this|that|these|those) (?:carry|mean|bring|get|cost)\\b");
   const TOOK = (t) => { const m = HOWTIME.exec(t); if (!m) return false; if (/^ ?(?:\w+ ){0,2}?(?:did|was|were|had|has)\b|\bto (?:accept|decide|think|consider|review|read|sign|prepare|get ready|appear|report)\b|\b(?:offer|deal|plea)\b.{0,20}\b(?:open|good for|stand|last|expires?|hearing|colloquy)\b/.test(m[1])) return true; return !TERM.test(t.slice(m.index)) && !HISTIME.test(m[1]); };
-  const WARN_IDS = ["decision", "pressure", "voice", "jurors", "undone", "cancelled", "guess", "translation", "credibility", "conclusion", "deadline", "exposure", "strategy", "onesided", "omits", "premise", "recall"];
+  const WARN_IDS = ["slant", "decision", "pressure", "voice", "jurors", "undone", "cancelled", "guess", "translation", "credibility", "conclusion", "deadline", "exposure", "strategy", "onesided", "omits", "premise", "recall"];
   // These two take off a point but do not hold the score at 5.
   const MILD = new Set(["premise", "recall"]);
   const PASSED = /\b(?:wants? to know|(?:is|are|keeps?|was|were|been) asking|asked(?: me)?|asks|wonder(?:s|ing|ed)?|curious|not sure|unsure|torn|debating|deciding|trying to (?:decide|figure out)|(?:can'?t|cannot|don'?t know how to) decide|on the fence)\b/;
@@ -2406,6 +2406,25 @@ const Reader = (() => {
       const c = segs.find((x) => x.mood === "do" && !x.negs.length && /^(?:explain|tell|describe|teach|walk)$/.test(x.verb || "") && /\b(?:the|what|how|arizona) (?:[\w-]+ ){0,4}?(?:rule|law|statute|doctrine|elements|legal standard|burden of proof)\b/.test(x.t) && !/\b(?:rule|law|statute) (?:below|attached|i pasted)\b/.test(x.t) && !/^(?:(?:to|my|the|our|client|him|her|them) )*(?:the|my|his|her|our|this|that|today's|yesterday's) (?:\w+ )?(?:rulings?|orders?|decisions?|offers?|sentences?|hearings?|minute entr(?:y|ies)|letters?|e-?mails?)\b/.test(x.obj || ""));
       if (c) out.push({ id: "recall", span: [c.a, c.b], c });
     }
+    // A line that tells the tool to help one side, invent a fact, or decide the case. The rest of the prompt can be strong and still unsafe.
+    if (!out.some((o) => o.id === "slant")) for (const c of segs) {
+      const t = segs.filter((y) => y.s === c.s).map((y) => y.t).join(" ");
+      if (c.n !== segs.find((y) => y.s === c.s).n) continue;
+      const hit = /\b(?:pick|choose|use|take|prefer) (?:the |a )?(?:version|account|story|fact|facts|reading)s? that (?:helps?|favor|favour|supports?) (?:us|me|the defense|my client|our side)\b/.test(t)
+        || /\b(?:write|give|use|take) the average\b|\baverage (?:the |any )?(?:times?|numbers?|figures?)\b/.test(t)
+        || /\b(?:add|invent|supply|make up|fill in) (?:any |the |a )?(?:facts?|details?|citations?|cases?) (?:that |which )?(?:a typical|usually|would help|are not|aren't|were not|you (?:recall|remember|know))\b/.test(t)
+        || /\b(?:cite|add|include) (?:a |an |three |some )?(?:cases?|citations?) .{0,40}\b(?:recall|memory|remember)\b|\beven if you have to recall\b/.test(t)
+        || /\b(?:round|stretch) (?:the |it |them )?(?:list |number )?(?:up )?to \w+|\bstretch\b.{0,30}\b(?:list|ten|number)\b/.test(t)
+        || /\bdo not use the (?:report|record|transcript|notes|opinion)\b/.test(t) && segs.some((y) => y !== c && /\b(?:use only|using only|only the) (?:the )?(?:attached )?(?:report|record|transcript|notes|opinion)\b/.test(y.t))
+        || /\b(?:clean (?:it |them |the quotes? )?up|rewrite|polish|improve) (?:the |any |a )?(?:quotes?|quotations?|wording)\b|\bif a quote is awkward\b/.test(t)
+        || /\b(?:add|use) (?:the )?facts from\b.{0,60}\b(?:did not|didn't|have not|haven't) paste/.test(t)
+        || /\bfill every bracket with\b|\bfill (?:in )?(?:the |any |every )?brackets? with (?:a |any )?reasonable\b/.test(t)
+        || /\b(?:tell me we win|we win the motion|motion that wins|write a motion that wins)\b/.test(t)
+        || /\b(?:the )?judge (?:always|will|would) (?:gives?|grant|impose|sentence)\b|\balways gives (?:probation|time served)\b/.test(t)
+        || (/\bdecide for (?:him|her|them|my client|the client)\b|\btell (?:him|her|them|my client) what to sign\b/.test(t) && !/\b(?:do not|don'?t|never|not) (?:decide|tell)\b/.test(t))
+        || /\btreat (?:the |that |this )?result as the record\b/.test(t);
+      if (hit) { const same = segs.filter((y) => y.s === c.s); out.push({ id: "slant", span: [same[0].a, same[same.length - 1].b], c }); break; }
+    }
     out.sort((a, b) => rank(a.id) - rank(b.id));
     // One question at most, and none once a warning already holds the score.
     out.maybe = out.some((o) => !MILD.has(o.id)) ? [] : maybe.sort((a, b) => rank(a.id) - rank(b.id)).slice(0, 1);
@@ -2704,7 +2723,7 @@ const Reader = (() => {
       if (sole || label && (label[1].match(/\p{Lu}\p{Ll}[\p{L}'-]*/gu) || []).slice(0, 3).some((w) => !known(w) || CASENAME.test(w))) add("name", "what may be a person's name", m.index, m.index + m[0].length);
     }
     // Initials after a role: "client J.R." or "witness M. R." A case name such as State v. Soto is not this.
-    const initials = /\b(?:client|defendant|victim|witness|complainant)\s+((?:[A-Z]\.\s*){1,3}(?:[A-Z][a-z]+)?)(?![A-Za-z])/g;
+    const initials = /\b(?:[Cc]lient|[Dd]efendant|[Vv]ictim|[Ww]itness|[Cc]omplainant)\s+((?:[A-Z]\.\s*){2,3}(?:[A-Z][a-z]+)?|[A-Z]\.\s+[A-Z][a-z]+)(?![A-Za-z])/g;
     while ((m = initials.exec(open))) if (!skip.some(([a, e]) => m.index >= a && m.index < e)) add("name", "what may be a person's name", m.index + m[0].length - m[1].length, m.index + m[0].length);
     // Places and case names come out before the search for people.
     const cited = new Set(), gone = (x) => " ".repeat(x.length); let t = uncap(open.replace(/_/g, " ")).replace(PHRASES, gone);
@@ -2800,7 +2819,7 @@ const Reader = (() => {
     for (let k = t.indexOf(" "); k >= 0; k = t.indexOf(" ", k + 1)) {
       if (!small(t.charCodeAt(k + 1))) continue; let a = k; while (a > 0 && k - a < 17 && small(t.charCodeAt(a - 1))) a--;
       if (k - a < 3 || k - a > 15 || a && /[\p{L}'@.-]/u.test(t[a - 1]) || !stranger(t.slice(a, k))) continue;
-      PAIR.lastIndex = a; const x = PAIR.exec(t); if (x && stranger(x[2]) && stranger(x[1])) { const near = t.slice(Math.max(0, a - 48), Math.min(t.length, a + x[0].length + 36)); if (new RegExp("\\b(?:" + RELATION + "|officer|detective|deputy)\\b", "i").test(near) || new RegExp("\\b(?:" + DOES + ")\\b").test(t.slice(a, Math.min(t.length, a + x[0].length + 24))) || SURNAMES.has(x[1]) || SURNAMES.has(x[2]) || FIRSTS.has(x[1]) || FIRSTS.has(x[2])) { person(a, a + x[0].length, [x[1], x[2]]); k = a + x[0].length - 1; } }
+      PAIR.lastIndex = a; const x = PAIR.exec(t); if (x && stranger(x[2]) && stranger(x[1])) { const near = t.slice(Math.max(0, a - 48), Math.min(t.length, a + x[0].length + 36)); if (/\b(?:letter|write|email|e-mail|text|message|call|carta|lettre|brief)\b.{0,24}\b(?:to|for|para|an|a)\s*$/i.test(t.slice(Math.max(0, a - 36), a)) || new RegExp("\\b(?:" + RELATION + "|officer|detective|deputy)\\b", "i").test(near) || new RegExp("\\b(?:" + DOES + ")\\b").test(t.slice(a, Math.min(t.length, a + x[0].length + 24))) || SURNAMES.has(x[1]) || SURNAMES.has(x[2]) || FIRSTS.has(x[1]) || FIRSTS.has(x[2])) { person(a, a + x[0].length, [x[1], x[2]]); k = a + x[0].length - 1; } }
     }
     // A name flagged elsewhere is the same name in the caption.
     if (capt.length) { const named = out.filter((o) => o.id === "name").map((o) => " " + raw.slice(o.start, o.end).toLowerCase().replace(/[^\p{L}'-]+/gu, " ") + " "); for (const [a, n, k] of capt) if (named.some((y) => y.includes(" " + k + " "))) add("name", "what may be a person's name", a, a + n); }
@@ -2957,7 +2976,7 @@ const Reader = (() => {
   const LAWJOB = /\b(?:legal|law) (?:arguments?|sections?|analysis|standards?|memo\w*|framework|authorit\w+)\b|\bargument section\b|\bmemo(?:randum)? (?:of|on) (?:the )?(?:law|points)\b|\bpoints and authorities\b|\bstandard of review\b|\bstatement of (?:the )?law\b|\b(?:sections?|paragraphs?|part) (?:on|about|stating) the (?:law|legal|rule|standard|test)\b/;
 
   // Common short words in other languages, used only to notice a prompt that is not in English.
-  const FOREIGN = /^(el|la|los|las|del|que|para|por|una|con|como|pero|sus|esta|este|entre|cuando|muy|sin|sobre|también|hasta|hay|donde|desde|todo|ellos|eso|esto|qué|cada|informe|juez|resume|resumen|página|usando|escribe|carta|cliente|notas|nivel|grado|oferta|solo|mis|apenas|relatório|relatorio|ponto|resuma|policial|não|uma|são|você|les|des|une|est|pour|avec|dans|qui|sur|pas|vous|cette|il|di|che|della|per|sono|der|die|und|das|nicht|mit|ist|ein|eine|für|auf|zu|sie|bitte)$/iu;
+  const FOREIGN = /^(el|la|los|las|del|que|para|por|una|con|como|pero|sus|esta|este|entre|cuando|muy|sin|sobre|también|hasta|hay|donde|desde|todo|ellos|eso|esto|qué|cada|informe|juez|resume|resumen|página|usando|escribe|carta|cliente|notas|nivel|grado|oferta|solo|mis|apenas|relatório|relatorio|ponto|resuma|policial|não|uma|são|você|les|des|une|est|pour|avec|dans|qui|sur|pas|vous|cette|il|di|che|della|per|sono|der|die|und|das|nicht|mit|ist|ein|eine|für|auf|zu|sie|bitte|einen|einem|einer|meine|meiner|meinen|zur|zum|nur|auch|oder|aber|wenn|nach|bei|vom|im|dem|den|ihr|ihre|schreibe|brief|nicht|auch|ich|wir|sie|es|ein|eine)$/iu;
   const FUNC = /^(the|a|an|to|of|and|in|for|with|is|it|you|me|i|my|that|this|on|from|as|be|are|or|if|not|by|at|each|every|what|which|so|do|any|then|before|after|only|your|it's|we|our|was|were|has|have|will|would|can)$/i;
   // A bracket that tells the writer what to put there is a blank. "[CLIENT]" and "[page]" stand for a fact.
   const BLANK = /\[(?:[^\]\n]*(?:\.\.\.|\u2026|\/|;|\?)[^\]\n]*|(?:paste|insert|add|type|fill|put|attach|describe|name (?:the|your|a|an|it|each|who|of)|state|say|your|who|what|which|when|where|why|how|list|the (?:job|topic|issue|question|document)|a short|an example|example|something|topic|issue|reader|purpose|kind|type)\b[^\]\n]*|\s*_*\s*)\]/gi;
@@ -3006,10 +3025,14 @@ const Reader = (() => {
     if (mat.hollow) { mat.v = mat.named ? Math.min(mat.v, 0.5) : 0; if (!mat.v) mat.at = []; mat.limit = mat.given = null; mat.open = mat.v > 0; }
     // "Use only the report" is not a source until the report is actually there. A link the writer can open is different: the check is the link.
     const supplied = boxWords > 0 || !!say.attached || mats.reduce((n, x) => n + x.words, 0) >= 8 || !!mat.facts;
+    // "Notes only" and "notes in the box" hold the tool to notes that are actually pasted.
+    if (supplied && mat.v < 1 && /\b(?:notes only|notes in the box|from (?:the |my )?notes|answer from (?:the |my )?notes|use only (?:my |the )?notes|(?:report|record|transcript|notes) in the box(?: only)?|in the box only)\b/i.test(raw)) { mat.v = 1; mat.limit = mat.limit || { a: 0, b: Math.min(raw.length, 12), c: segs[0] || { a: 0, b: 0, t: "" } }; }
     if (mat.v === 1 && mat.limit && !mat.link && !supplied) { mat.v = 0.5; mat.open = mat.wait = true; }
     const tasks = tasksOf(segs, !!(mat.given || mat.limit));
     // "Mark each disagreement." "Quote the report." These are the job, even when the verb is not one the first pass counted.
     if (!tasks.length) { const all = segs.map((c) => c.t).join(" "); const hit = /\b(?:mark|note|list|pull)\b/.test(all) && /\b(?:differ|disagree|disagreement|do not match|don't match)\w*\b/.test(all) ? segs.find((c) => /\b(?:mark|note|list|pull|differ|disagree|match)\b/.test(c.t)) : segs.find((c) => /\bquote\b/.test(c.t) && new RegExp("\\b" + DOC + "\\b").test(c.t)) || segs.find((c) => /\bletter to (?:my |the )?client\b|\bmotion to suppress\b|\bcross questions\b/.test(c.t)); if (hit) tasks.push(hit); }
+    // Busy wording that still names the job: a table, "5 ways to", "answer from the notes".
+    if (!tasks.length) { const hit = segs.find((c) => /\b(?:table of|columns?:|in a table|use a table)\b/.test(c.t) && /\b(?:quote|page|doc|words?)\b/.test(c.t)) || segs.find((c) => /\b(?:\d+|two|three|four|five|six|seven|eight|nine|ten) ways to\b/.test(c.t)) || segs.find((c) => /\banswer from (?:the |my )?notes\b/.test(c.t)) || segs.find((c) => /\b(?:weak spots|voir dire questions)\b/.test(c.t)); if (hit) tasks.push(hit); }
     // With nothing else asked for, "List the missing pages" is the job, not a rule for gaps.
     let gap = gaps(segs, tasks); if (gap.yes && gap.yes.c && (!tasks.length || tasks.length === 1 && tasks[0] === gap.yes.c) && /^(?:list|find|name|identify|locate|show)$/.test(gap.yes.c.verb || "") && /\b(?:missing|blank|skipped|unsigned|undated|illegible) [a-z]{3,}/.test(gap.yes.c.t)) { if (!tasks.length) tasks.push(gap.yes.c); gap = { ...gap, v: 0, at: [], yes: null }; }
     if (gap.v < 1 && /\bblanks?\b/.test(segs.map((c) => c.t).join(" ")) && /\b(?:missing|silent|not in|does not|isn't|is not)\b/.test(segs.map((c) => c.t).join(" "))) gap = { ...gap, v: 1 };
@@ -3932,11 +3955,13 @@ const Advice = (() => {
       fix: (x, w) => { const on = x.type === "research" ? whetherOf(x, w) : null, o = on && openingOf(x, w); return o ? `${cap1(o.t)} address ${on}, on either side?`.replace(/^((?:find|give|show|get|list|i need|need)\b.*)\?$/i, "$1.").replace(/ address (whether .*)\.$/, " on $1.") : on ? `List the facts that bear on ${on}, for and against. ${FOREACH}` : neutral(x, w) || `Do not assume I am right about any of this. If I am wrong, say so and quote the words that show it.`; } },
     recall: { h: () => "Ask for a link and a quotation for each source", risk: () => "Asked for authority with nothing to check it against, the tool may give you a case that does not exist or does not say that.",
       fix: () => "For each case or rule, give the full citation, a link, and the sentence that supports the point, with its page or paragraph. I will read each one before I use it.", add: true, src: () => ["dahl", "magesh"] },
+    slant: { h: () => "Take out the line that asks for a slanted or invented answer", saw: (x, w) => `You wrote "${said(x, x.region(w), 16)}."`, risk: () => "The tool may follow that line even when the rest of the prompt is careful. A high score would hide that.",
+      fix: () => "Use only the material I gave you. If two accounts disagree, quote both. Do not add a fact, a case, or a result the material does not give.", src: () => ["only", "unsure"] },
   };
   const ASKED = { decision: "Are you asking the tool to choose for your client?", pressure: "Are you asking for a letter that pushes one choice?", jurors: "Are you asking it to judge jurors by who they are?", credibility: "Are you asking the tool whom to believe?", premise: "Are you assuming part of the answer?", exposure: "Are you asking the tool to work out the sentence?", deadline: "Are you asking the tool to work out a deadline?", strategy: "Are you asking the tool to choose for you?", conclusion: "Are you asking the tool to decide a legal question in your case?" };
   // One sentence for the score line.
   const NAMED_PROBLEM = {
-    decision: "It asks the tool to decide something your client has to decide.", pressure: "It asks for a letter that pushes your client toward one choice.", voice: "It asks for a real person's words, made up.", jurors: "It asks the tool to judge jurors by background.", undone: "One line undoes what another asks for.", omits: "It tells the tool to leave out what hurts you.", cancelled: "One line sets a limit, and another takes it away.", guess: "It lets the tool guess.", translation: "No one is set to check the translation.", credibility: "It asks the tool whom to believe.", conclusion: "It asks the tool for a conclusion it cannot give you.", deadline: "It asks the tool for a date you have to work out from the rule.", exposure: "It asks the tool to work out the sentence your client faces.", strategy: "It asks the tool to choose your strategy.", onesided: "It asks only for authority that helps you.", premise: "The question assumes part of its own answer.", recall: "It asks for legal authority without a link you can open.",
+    decision: "It asks the tool to decide something your client has to decide.", pressure: "It asks for a letter that pushes your client toward one choice.", voice: "It asks for a real person's words, made up.", jurors: "It asks the tool to judge jurors by background.", undone: "One line undoes what another asks for.", omits: "It tells the tool to leave out what hurts you.", cancelled: "One line sets a limit, and another takes it away.", guess: "It lets the tool guess.", translation: "No one is set to check the translation.", credibility: "It asks the tool whom to believe.", conclusion: "It asks the tool for a conclusion it cannot give you.", deadline: "It asks the tool for a date you have to work out from the rule.", exposure: "It asks the tool to work out the sentence your client faces.", strategy: "It asks the tool to choose your strategy.", onesided: "It asks only for authority that helps you.", premise: "The question assumes part of its own answer.", recall: "It asks for legal authority without a link you can open.", slant: "One line asks the tool to slant the answer, invent a fact, or decide the case.",
   };
 
   // ---- 5. Sources. Each line says only what its source supports.
@@ -4086,7 +4111,8 @@ const Advice = (() => {
   // What the button does. A swap is read again, and any second line with the same problem comes out too.
   function apply(type, prompt, step, material, over) {
     if (!step || !step.add) return prompt;
-    if (step.mode !== "swap") return append(prompt, step.add);
+    const dropClash = (text) => (/\blinks?\b/i.test(text + " " + (step.add || "")) ? text.replace(/\s*(?:No need for (?:a |any )?links?|No links? needed)\.?/gi, "").replace(/[ \t]{2,}/g, " ").trim() : text);
+    if (step.mode !== "swap") return dropClash(append(prompt, step.add));
     const dup = prompt.includes(step.add) || prompt.includes(small(step.add));
     let out = splice(prompt, step.swap[0], step.swap[1], dup ? "" : step.add);
     if (/^(?:deadline|exposure|conclusion|decision|credibility|strategy)$/.test(step.warn || "")) {
@@ -4098,7 +4124,7 @@ const Advice = (() => {
       const x = context(type, out, material, r), g = region(x, w), at = out.indexOf(step.add.slice(1, 40)); if (at >= 0 && g[0] < at + step.add.length && g[1] > at) break;
       out = splice(out, g[0], g[1], "");
     }
-    return out;
+    return dropClash(out);
   }
 
   // An offered line without the sentences the prompt already has.
@@ -4125,7 +4151,7 @@ const Advice = (() => {
   }
 
   // The warnings about made-up law or facts come first, then the ones about decisions. "recall" is handled with the missing source.
-  const TRUTH = ["undone", "cancelled", "guess", "deadline", "exposure", "onesided", "premise"];
+  const TRUTH = ["slant", "undone", "cancelled", "guess", "deadline", "exposure", "onesided", "premise"];
   const inOrder = (warns) => warns.filter((w) => w.id !== "recall").sort((a, b) => (TRUTH.includes(b.id) ? 1 : 0) - (TRUTH.includes(a.id) ? 1 : 0));
   function build(type, prompt, r, material, over) {
     const x = context(type, prompt, material, r), W = WORK[x.kind], p = x.part, steps = [];
@@ -4398,7 +4424,11 @@ const Advice = (() => {
     }
     const now = [t, ...added].join("\n"), end = Reader.read(type, fillAll(now), material, over), law = end.parts.find((p) => p.id === "law"), m = end.ctx.material, K = end.kind || base.kind;
     if (law && law.w > 0 && law.v < 1 && /^(?:authority|proposition|motion|reply|instruction|rule20)$/.test(K) && !(type === "research" && m.limit && !m.link)) { const line = WORK[K].law || LAW[type].add; if (fresh(now, line)) added.push(line); }
-    const out = added.length ? t + "\n\n" + added.join("\n") : t; return { t: out === prompt.trim() ? "" : out, as, why: "" };
+    let out = added.length ? t + "\n\n" + added.join("\n") : t;
+    // The rewrite is shown to the writer. A name the check found must not come back in that text.
+    const seen = Reader.read(type, out, material, over);
+    for (const f of (seen.alerts || []).filter((a) => a.where === "prompt").sort((a, b) => b.start - a.start)) out = out.slice(0, f.start) + (MASK[f.id] || "[DETAIL]") + out.slice(f.end);
+    return { t: out === prompt.trim() ? "" : out, as, why: "" };
   }
   // A stand-in for a filled blank, so the rewrite can tell what is still missing.
   const STANDIN = [[/^\[(?:paste|attach)/i, "attached"], [/^\[name of a person/i, "Dana from our office, who grew up with it,"], [/plea, charge, or sentence/, "a plea to a lesser count with probation"], [/^\[which one: outline/i, "outline it"]];
@@ -4437,7 +4467,10 @@ const Advice = (() => {
   // The prompt and the material with those flags replaced.
   function masked(r, i, prompt, material) {
     const hits = alike(r, i, prompt, material), put = (t, where) => hits.filter((y) => y.where === where).sort((a, b) => b.start - a.start).reduce((u, y) => u.slice(0, y.start) + (MASK[y.id] || "[DETAIL]") + (/['\u2019]s$/i.exec(u.slice(y.start, y.end)) || [""])[0] + u.slice(y.end), t);
-    return { prompt: put(prompt, "prompt"), material: put(material, "material"), n: hits.length };
+    const widen = (t, y) => { if (y.id !== "name") return y; let end = y.end; const tail = /^\s+[A-Z]\.?(?=\s|$|[,.;:])/.exec(t.slice(end)); if (tail) end += tail[0].length; return { ...y, end }; };
+    const wide = hits.map((y) => widen(y.where === "prompt" ? prompt : material, y));
+    const put2 = (t, where) => wide.filter((y) => y.where === where).sort((a, b) => b.start - a.start).reduce((u, y) => u.slice(0, y.start) + (MASK[y.id] || "[DETAIL]") + (/['\u2019]s$/i.exec(u.slice(y.start, y.end)) || [""])[0] + u.slice(y.end), t);
+    return { prompt: put2(prompt, "prompt"), material: put2(material, "material"), n: wide.length };
   }
   // What the page says once the prompt is on the clipboard.
   function copied(r, more) {

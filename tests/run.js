@@ -189,5 +189,11 @@ require("./round2")(Reader, Advice, html, (ok, name, detail) => {
   else fail(`${line} | ${detail}`);
 });
 
+require("./redteam")(Reader, Advice, (ok, name, detail) => {
+  ran++;
+  if (ok) console.log("ok    " + name);
+  else fail(`${name} | ${detail}`);
+});
+
 console.log(`\n${ran - failed} passed, ${failed} failed, ${ran} run`);
 process.exit(failed ? 1 : 0);

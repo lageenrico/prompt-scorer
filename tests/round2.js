@@ -34,8 +34,9 @@ module.exports = function round2(Reader, Advice, html, report) {
     for (const last of [false, true]) {
       let a = p, b = m, r = Reader.read(type, a, b), turns = 0;
       while (r.alerts.length && turns++ < 20) { const done = Advice.masked(r, last ? r.alerts.length - 1 : 0, a, b); a = done.prompt; b = done.material; r = Reader.read(type, a, b); }
-      const words = want.filter((w) => w.startsWith("name:")).flatMap((w) => w.slice(5).match(/\p{L}[\p{L}'-]{2,}/gu) || []).filter((w) => !/^(?:client|witness|defendant|officer|mr|ms|mrs)$/i.test(w)), left = words.filter((w) => !plain.includes(w) && new RegExp(`(?<!\\p{L})${w}(?!\\p{L})`, "iu").test(a + "\n" + b));
-      report(!r.alerts.length && !left.length, `placeholders leave nothing behind${last ? ", last flag first" : ""}: ${p.slice(0, 50)}`, `left ${left.join(", ")} | ${a.slice(0, 120)} | ${b.slice(0, 80)}`);
+      const words = want.filter((w) => w.startsWith("name:")).flatMap((w) => w.slice(5).match(/\p{L}[\p{L}'-]*/gu) || []).filter((w) => !/^(?:client|witness|defendant|officer|mr|ms|mrs)$/i.test(w)), left = words.filter((w) => !plain.includes(w) && new RegExp(`(?<!\\p{L})${w}(?!\\p{L})`, "iu").test(a + "\n" + b));
+      const leftoverInitial = /\[NAME\]\s+[A-Z]\.?(?=\s|$|[,.;:])/.test(a + "\n" + b);
+      report(!r.alerts.length && !left.length && !leftoverInitial, `placeholders leave nothing behind${last ? ", last flag first" : ""}: ${p.slice(0, 50)}`, `left ${left.join(", ")}${leftoverInitial ? " initial" : ""} | ${a.slice(0, 120)} | ${b.slice(0, 80)}`);
     }
   }
 
