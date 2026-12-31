@@ -587,7 +587,7 @@ const Reader = (() => {
       const LEAD = /^[\s.!?,;]*(?:(?:please|pls|now|then|also|and|can you|could you|help me|i need you to|i want you to)\s+)*([a-z-]+)\s+(\S+)/, tail = m[0].slice(Math.max(m[0].lastIndexOf(","), m[0].lastIndexOf(";")) + 1);
       const lead = [LEAD.exec(m[0]), LEAD.exec(tail)].find((y) => y && VERBS.has(y[1])), order = lead && VERBS.has(lead[1]) && (!EITHER.has(lead[1]) || DET.test(lead[2]));
       const c = until(a, order ? resumes(low, a, b) : b);
-      if (count(low.slice(a, c)) >= 30 && !/^\s*(?:use|list|tell|give|find|write|draft|do not|don'?t|quote|keep|put|make)\b/.test(rest)) { cover(a, c, true); }
+      if (count(low.slice(a, c)) >= 30 && !/^\s*(?:use|list|tell|give|find|write|draft|do not|don'?t|quote|keep|put|make|go|stay|note|mark|read|prepare|suggest|pull|copy|from|using|only|i need|the opinion|the report)\b/.test(rest) && !/\b(?:use only|using only|quote|draft|write a|go through|stay with|mark where|mark each)\b/.test(rest.slice(0, 280))) { cover(a, c, true); }
       label.lastIndex = Math.max(label.lastIndex, a + 1);
       if (label.lastIndex >= low.length) break;
     }
@@ -657,6 +657,13 @@ const Reader = (() => {
       a = e;
     }
     push(t.length, false);
+    // A prompt typed with no end marks still has separate orders: "quote the fact give the page".
+    if (out.length === 1 && !/[.!?]/.test(t) && /\b(?:the|my|that|those|this) (?:reports?|transcripts?|opinions?|notes|records?)\b/.test(t)) {
+      const bits = []; let from = out[0].a; const re2 = /\s+(?=(?:quote|give|list|note|mark|use|stay|draft|write|suggest|say|leave|copy|pull|go|tell|ask)\b)/g; let m2;
+      while ((m2 = re2.exec(t))) { if (m2.index > from + 8) { bits.push({ a: from, b: m2.index, q: false }); from = m2.index + 1; } }
+      if (from < t.length) bits.push({ a: from, b: t.length, q: false });
+      if (bits.length > 1) return bits;
+    }
     return out;
   }
 
@@ -1158,7 +1165,7 @@ const Reader = (() => {
   }
 
   // -- Quotes and cites --
-  const EXACT = G("\\b(?:quot(?:e|es|ed|ing|ations?)|verbatim|word[- ]for[- ]word|word by word|(?:exact|actual|precise|direct|literal|very) (?:words?|wording|language|quotes?|quotations?|phras\\w+|text|statements?|sentences?|answers?|questions?)|as (?:it is |it's )?written|(?:in |using )?(?:his|her|their|the [a-z]+'s|[a-z]+'s|the witness'?|its) (?:own |exact |actual )?words|deciding language|key language|exactly (?:what|how) (?:he|she|they|it|the \\w+|each \\w+) (?:said|says|wrote|testified|told|answered|put it)|(?:copy|reproduce|give|include|show|pull) (?:me )?(?:out )?(?:the|each|every) (?:sentence|passage|language|wording|line)|(?:the )?(?:sentence|passage|language|line) (?:that|where|in which|stating|you rel\\w+)|what (?:he|she|they|the \\w+) actually (?:said|wrote))\\b");
+  const EXACT = G("\\b(?:quot(?:e|es|ed|ing|ations?)|verbatim|word[- ]for[- ]word|word by word|copy the words|words as written|(?:writer|speaker)'?s own words|(?:exact|actual|precise|direct|literal|very) (?:words?|wording|language|quotes?|quotations?|phras\\w+|text|statements?|sentences?|answers?|questions?)|as (?:it is |it's )?written|(?:in |using )?(?:his|her|their|the [a-z]+'s|[a-z]+'s|the witness'?|its) (?:own |exact |actual )?words|deciding language|key language|exactly (?:what|how) (?:he|she|they|it|the \\w+|each \\w+) (?:said|says|wrote|testified|told|answered|put it)|(?:copy|reproduce|give|include|show|pull) (?:me )?(?:out )?(?:the|each|every) (?:sentence|passage|language|wording|line)|(?:the )?(?:sentence|passage|language|line) (?:that|where|in which|stating|you rel\\w+)|what (?:he|she|they|the \\w+) actually (?:said|wrote))\\b");
   const REWORD = G("\\b(?:paraphras(?:e|es|ing)|summar(?:y|ies|ize|izing)|in (?:your|other) (?:own )?words|reword(?:ing)?)\\b");
   const PLACE = G("(?:\\b(?:page numbers?|page\\/line|pages?|pgs?|pp?|line numbers?|lines?|bates(?: (?:numbers?|stamps?|range|labels?))?|time[- ]?stamps?|time[- ]?codes?|paragraph numbers?|paragraphs?|para|pin ?cites?|pin ?points?|subsections?|section numbers?|exhibit numbers?|record cites?|(?:which|what) (?:page|line|paragraph|section|document|report|note|exhibit|source)|(?:the|its|each|which|whichever|what) (?:note|document|source|exhibit|witness) (?:it|that|behind|for|each|backs?|supports?|came|supporting|cover\\w*|said|says|prov\\w+|testif\\w+|establish\\w*|gave)|source (?:for|of|behind) (?:each|every|it|them)|where (?:in (?:the|each) \\w+ )?(?:it|they|each|he|she|that|this|you|every\\w*)(?: \\w+){0,3}? (?:appears?|is|are|comes? from|came from|says?|said|got|get|found|find|shows? up|located)|where (?:it|they) appears?)\\b|\u00b6+)");
   const NUMW = "(?:one|two|three|four|five|six|seven|eight|nine|ten|twelve|\\d+|half(?: a)?|a|an|single|couple(?: of)?|few|short|brief|full|last|first|next|second|third|final|title|front|cover|blank|numbered|web|in|into|per|under|within|whole|extra|separate|new|top of the|bottom of the|on each|on every|more)";
@@ -2460,6 +2467,12 @@ const Reader = (() => {
     if (tt && (WHENDUE.test(tt) || DUELIST.test(tt) && !/\b(?:write|draft|letter|e-?mail|motions? (?:to|for)|extend\w*|missed|blew|blown|passed|worked out|counted|calculated)\b|\b(?:in|from|on) (?:my|the|our|this|that|these|those) (?:[\w'-]+ ){0,2}?(?:notes?|notices?|list)\b/.test(tt)) && KINDS.deadline.is.test(tt) && !new RegExp("\\b(?:" + RECDOC + "|minute entr(?:y|ies)|orders?|letters?)\\b").test(tt)) return type === "research" ? null : "research";
     if (tt && type === "brainstorm" && OWNCHOICE.test(tt) && !TOCLIENT.test(tt)) return null;
     if (!tt || FITS[type].test(tt) && !(type === "record" && /\b[a-z][a-z'.-]+ v\. [a-z]/.test(tt) && !new RegExp("\\b" + RECDOC + "\\b").test(tt)) && !(type === "client" && FITS.brainstorm.test(tt))) return null;
+    // A passing mention of another task does not change the job. "Before I write a letter to my client, list where the report and the transcript disagree."
+    if (type === "record" && new RegExp("\\b" + RECDOC + "\\b").test(tt) && /\b(?:differ|disagree|do not match|don't match|inconsisten\w*|timeline|chronolog\w*)\b/.test(tt)) return null;
+    if (type === "research" && /\b(?:opinion|holding|what did the court)\b/.test(tt)) return null;
+    if (type === "drafting" && /\b(?:draft|write|prepare)\b[\s\S]{0,40}\b(?:motion|petition|response)\b/.test(tt)) return null;
+    if (type === "brainstorm" && /\b(?:cross|questions for the officer|themes)\b/.test(tt)) return null;
+    if (type === "client" && /\b(?:letter|e-?mail)\b/.test(tt) && /\bclient\b/.test(tt)) return null;
     if (/^(?:record|research|drafting)$/.test(type) && OWNCHOICE.test(tt) && DECIDES.test(tt) && !TOCLIENT.test(tt)) return "brainstorm";
     for (const t of ["drafting", "client", "brainstorm", "research", "record"]) if (t !== type && FITS[t].test(t === "research" ? tt.replace(OWNCASE, " ") : tt)) return t;
     return null;
@@ -2783,8 +2796,11 @@ const Reader = (() => {
     const supplied = boxWords > 0 || mats.reduce((n, x) => n + x.words, 0) >= 8 || !!mat.facts;
     if (mat.v === 1 && mat.limit && !mat.link && !supplied) { mat.v = 0.5; mat.open = true; }
     const tasks = tasksOf(segs, !!(mat.given || mat.limit));
+    // "Mark each disagreement." "Quote the report." These are the job, even when the verb is not one the first pass counted.
+    if (!tasks.length) { const all = segs.map((c) => c.t).join(" "); const hit = /\b(?:mark|note|list|pull)\b/.test(all) && /\b(?:differ|disagree|disagreement|do not match|don't match)\w*\b/.test(all) ? segs.find((c) => /\b(?:mark|note|list|pull|differ|disagree|match)\b/.test(c.t)) : segs.find((c) => /\bquote\b/.test(c.t) && new RegExp("\\b" + DOC + "\\b").test(c.t)) || segs.find((c) => /\bletter to (?:my |the )?client\b|\bmotion to suppress\b|\bcross questions\b/.test(c.t)); if (hit) tasks.push(hit); }
     // With nothing else asked for, "List the missing pages" is the job, not a rule for gaps.
     let gap = gaps(segs, tasks); if (gap.yes && gap.yes.c && (!tasks.length || tasks.length === 1 && tasks[0] === gap.yes.c) && /^(?:list|find|name|identify|locate|show)$/.test(gap.yes.c.verb || "") && /\b(?:missing|blank|skipped|unsigned|undated|illegible) [a-z]{3,}/.test(gap.yes.c.t)) { if (!tasks.length) tasks.push(gap.yes.c); gap = { ...gap, v: 0, at: [], yes: null }; }
+    if (gap.v < 1 && /\bblanks?\b/.test(segs.map((c) => c.t).join(" ")) && /\b(?:missing|silent|not in|does not|isn't|is not)\b/.test(segs.map((c) => c.t).join(" "))) gap = { ...gap, v: 1 };
     const v = { sources: mat, task: { v: tasks.length ? 1 : 0, at: tasks.slice(0, 2).map((c) => [c.a, c.b]) } };
     v.cite = cites(segs, type, mat); v.gaps = gap; v.format = format(segs, tasks); v.audience = audience(segs, type);
     v.narrow = narrow(segs, tasks, type); v.verify = checkpoint(segs, tasks); v.example = example(segs); v.law = law(segs, mat, type); v.level = level(segs);
@@ -2853,7 +2869,8 @@ const Reader = (() => {
     }
     // Scoring words with no real job: "quote page cite table format audience."
     const bag = rawT.toLowerCase().match(/[a-z]+/g) || [], packed = bag.filter((w) => /^(?:quotes?|quotations?|cites?|citations?|pages?|tables?|formats?|audiences?|gaps?|verify|examples?|jurisdictions?|bullets?|headings?|only|attached|reports?|transcripts?|sources?)$/.test(w)).length;
-    if (!foreign && bag.length >= 8 && packed / bag.length >= 0.5 && !/\b(?:inconsisten\w*|discrepan\w*|holding|suppress\w*|letter|cross|plea|summar\w*|compar\w*|chronolog\w*|motion|questions?)\b/.test(rawT)) { salad = true; extra.push({ max: 4, why: "salad" }); }
+    const realJob = tasks.length > 0 && /\b(?:the|my|that|those|this) (?:reports?|transcripts?|opinions?|notes|records?)\b/.test(rawT);
+    if (!foreign && !realJob && bag.length >= 8 && packed / bag.length >= 0.5 && !/\b(?:inconsisten\w*|discrepan\w*|holding|suppress\w*|letter|cross|plea|summar\w*|compar\w*|chronolog\w*|motion|questions?)\b/.test(rawT)) { salad = true; extra.push({ max: 4, why: "salad" }); }
     // The prompt is built for another kind of work. The page says so, and the score under the chosen kind stops at 6 until the writer switches or keeps it.
     if (fits && !say.stay) extra.push({ max: 6, why: "type" });
     // What the writer has settled: a warning that does not apply, or a part already said in words the page did not read.
