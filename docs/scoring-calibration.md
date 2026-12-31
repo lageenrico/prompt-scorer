@@ -63,6 +63,12 @@ After the change, and after the law-only band was corrected, all 31 scoring case
 - Length alone does not raise or lower the score. The long complete record prompt scored 9. The polished discovery prompt with no source and no check scored 3.
 - Asking the tool whether the court will grant a motion, or which strategy to use, stays at the bottom. Those are decisions for the lawyer or the court.
 
+## Identifier cases
+
+The same runner checks the identifier cases in `tests/prompts.json`. After the identifier changes, all 31 scoring cases and all 31 identifier cases passed.
+
+The checker now also flags a Social Security number written with periods, nine digits after an SSN label, and initials used with a role such as client or witness. A bare event date, a published case name, a statute cite, and names inside a pasted published opinion stay unflagged. A date counts as a date of birth only when the prompt says it is one. That keeps hearing dates from being flagged, and it means an unlabeled birth date can still be missed.
+
 ## Judgment calls for Enrico
 
 - Half credit, and a cap of 6, for a named document that is not yet pasted. A stricter rule would score those prompts as if no source were named at all. Half credit matches how the page already treats a named document.

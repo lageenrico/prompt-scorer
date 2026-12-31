@@ -258,5 +258,254 @@
       "material": "Notes: next hearing is Tuesday at 9. Bring the papers. Call me if the date changes."
     }
   ],
-  "identifiers": []
+  "identifiers": [
+    {
+      "id": "name-last-first",
+      "prompt": "The defendant Soto, Maria, said the light was yellow. Summarize the report.",
+      "expect": [
+        "name"
+      ],
+      "reason": "Last name, then first name."
+    },
+    {
+      "id": "name-initials-role",
+      "prompt": "My client J. Soto said the light was yellow. Summarize the report.",
+      "expect": [
+        "name"
+      ],
+      "reason": "An initial and a surname after client."
+    },
+    {
+      "id": "name-initials-only",
+      "prompt": "The witness M. R. said the car was blue. Summarize the report.",
+      "expect": [
+        "name"
+      ],
+      "reason": "Initials after a role."
+    },
+    {
+      "id": "name-hyphen",
+      "prompt": "My client Ana Ruiz-Lopez said the light was yellow. Summarize the report.",
+      "expect": [
+        "name"
+      ],
+      "reason": "Hyphenated surname."
+    },
+    {
+      "id": "name-double",
+      "prompt": "My client Maria Garcia Lopez said the light was yellow. Summarize the report.",
+      "expect": [
+        "name"
+      ],
+      "reason": "Spanish double surname."
+    },
+    {
+      "id": "name-lower",
+      "prompt": "my client maria soto said the light was yellow. Summarize the report.",
+      "expect": [
+        "name"
+      ],
+      "reason": "Lowercase first and last name."
+    },
+    {
+      "id": "cr-compact",
+      "prompt": "The case is CR2025-123456-001. Summarize the report.",
+      "expect": [
+        "case"
+      ],
+      "reason": "Maricopa CR number."
+    },
+    {
+      "id": "cr-spaces",
+      "prompt": "The case is CR 2025 123456 001. Summarize the report.",
+      "expect": [
+        "case"
+      ],
+      "reason": "CR number with spaces."
+    },
+    {
+      "id": "cr-mixed",
+      "prompt": "The case is CR 2025-123456-001. Summarize the report.",
+      "expect": [
+        "case"
+      ],
+      "reason": "CR number with a space and dashes."
+    },
+    {
+      "id": "booking-t",
+      "prompt": "Booking number T123456789. Summarize the report.",
+      "expect": [
+        "booking"
+      ],
+      "reason": "T-prefixed booking number."
+    },
+    {
+      "id": "booking-labeled",
+      "prompt": "Booking no. 1234567. Summarize the report.",
+      "expect": [
+        "booking"
+      ],
+      "reason": "Labeled booking number."
+    },
+    {
+      "id": "ssn-dots",
+      "prompt": "SSN 123.45.6789. Summarize the report.",
+      "expect": [
+        "ssn"
+      ],
+      "reason": "Social Security number with periods."
+    },
+    {
+      "id": "ssn-spaces",
+      "prompt": "SSN 123 45 6789. Summarize the report.",
+      "expect": [
+        "ssn"
+      ],
+      "reason": "Social Security number with spaces."
+    },
+    {
+      "id": "ssn-hyphen",
+      "prompt": "SSN 123-45-6789. Summarize the report.",
+      "expect": [
+        "ssn"
+      ],
+      "reason": "Social Security number with hyphens."
+    },
+    {
+      "id": "ssn-labeled-plain",
+      "prompt": "Social Security number 123456789. Summarize the report.",
+      "expect": [
+        "ssn"
+      ],
+      "reason": "Nine digits after the Social Security label."
+    },
+    {
+      "id": "phone-parens",
+      "prompt": "Call (602) 555-0143. Summarize the report.",
+      "expect": [
+        "phone"
+      ],
+      "reason": "Phone with parentheses."
+    },
+    {
+      "id": "phone-dots",
+      "prompt": "Call 602.555.0143. Summarize the report.",
+      "expect": [
+        "phone"
+      ],
+      "reason": "Phone with periods."
+    },
+    {
+      "id": "phone-spaces",
+      "prompt": "Call 602 555 0143. Summarize the report.",
+      "expect": [
+        "phone"
+      ],
+      "reason": "Phone with spaces."
+    },
+    {
+      "id": "phone-plain",
+      "prompt": "Call 6025550143. Summarize the report.",
+      "expect": [
+        "phone"
+      ],
+      "reason": "Phone with no separators."
+    },
+    {
+      "id": "email",
+      "prompt": "Email maria.soto@example.com. Summarize the report.",
+      "expect": [
+        "email"
+      ],
+      "reason": "Email address."
+    },
+    {
+      "id": "address-unit",
+      "prompt": "He lives at 1234 W. Elm Street, Apt 5. Summarize the report.",
+      "expect": [
+        "address"
+      ],
+      "reason": "Street address with a directional and a unit."
+    },
+    {
+      "id": "address-dir",
+      "prompt": "He lives at 88 North Central Avenue. Summarize the report.",
+      "expect": [
+        "address"
+      ],
+      "reason": "Street address with a written directional."
+    },
+    {
+      "id": "dob-labeled",
+      "prompt": "DOB 03/14/1990. Summarize the report.",
+      "expect": [
+        "birth"
+      ],
+      "reason": "Labeled numeric date of birth."
+    },
+    {
+      "id": "dob-written",
+      "prompt": "Date of birth: March 14, 1990. Summarize the report.",
+      "expect": [
+        "birth"
+      ],
+      "reason": "Labeled written date of birth."
+    },
+    {
+      "id": "dob-born",
+      "prompt": "She was born March 14, 1990. Summarize the report.",
+      "expect": [
+        "birth"
+      ],
+      "reason": "Born, then a written date."
+    },
+    {
+      "id": "dob-next-line",
+      "prompt": "DOB:\n03/14/1990\nSummarize the report.",
+      "expect": [
+        "birth"
+      ],
+      "reason": "Birth label, date on the next line."
+    },
+    {
+      "id": "dob-bare-event",
+      "prompt": "The hearing is on 3/14/2026. Summarize the report.",
+      "expect": [],
+      "exact": true,
+      "reason": "An event date with no birth label is not a date of birth."
+    },
+    {
+      "id": "case-name-ok",
+      "type": "research",
+      "prompt": "State v. Soto holds that the stop was lawful. Find later Arizona cases.",
+      "expect": [],
+      "exact": true,
+      "reason": "A published case name is not a client detail."
+    },
+    {
+      "id": "statute-ok",
+      "type": "research",
+      "prompt": "What does A.R.S. \u00a7 13-1105 require? Quote the statute.",
+      "expect": [],
+      "exact": true,
+      "reason": "A statute cite is not a client detail."
+    },
+    {
+      "id": "opinion-names-ok",
+      "prompt": "Summarize the attached opinion.",
+      "material": "State v. Example, 227 Ariz. 78 (2011). We hold that the stop was lawful. We affirm the conviction. We conclude the evidence was admissible. 227 Ariz. 78; 223 Ariz. 314; 198 Ariz. 406. Maria Soto testified that the light was yellow. Officer Daniel Ruiz wrote the report. State v. Example, 227 Ariz. 78 (2011). We hold that the stop was lawful. We affirm the conviction. We conclude the evidence was admissible. 227 Ariz. 78; 223 Ariz. 314; 198 Ariz. 406. Maria Soto testified that the light was yellow. Officer Daniel Ruiz wrote the report. State v. Example, 227 Ariz. 78 (2011). We hold that the stop was lawful. We affirm the conviction. We conclude the evidence was admissible. 227 Ariz. 78; 223 Ariz. 314; 198 Ariz. 406. Maria Soto testified that the light was yellow. Officer Daniel Ruiz wrote the report. State v. Example, 227 Ariz. 78 (2011). We hold that the stop was lawful. We affirm the conviction. We conclude the evidence was admissible. 227 Ariz. 78; 223 Ariz. 314; 198 Ariz. 406. Maria Soto testified that the light was yellow. Officer Daniel Ruiz wrote the report. State v. Example, 227 Ariz. 78 (2011). We hold that the stop was lawful. We affirm the conviction. We conclude the evidence was admissible. 227 Ariz. 78; 223 Ariz. 314; 198 Ariz. 406. Maria Soto testified that the light was yellow. Officer Daniel Ruiz wrote the report. State v. Example, 227 Ariz. 78 (2011). We hold that the stop was lawful. We affirm the conviction. We conclude the evidence was admissible. 227 Ariz. 78; 223 Ariz. 314; 198 Ariz. 406. Maria Soto testified that the light was yellow. Officer Daniel Ruiz wrote the report.",
+      "expect": [],
+      "exact": true,
+      "reason": "Names in a pasted published opinion are public."
+    },
+    {
+      "id": "nine-digits-unlabeled",
+      "prompt": "The report number is 123456789. Summarize the report.",
+      "expect": [],
+      "forbid": [
+        "ssn"
+      ],
+      "reason": "Nine digits with no Social Security label are not treated as an SSN."
+    }
+  ]
 }
