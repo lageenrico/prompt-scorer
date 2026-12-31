@@ -116,8 +116,11 @@ section.more{margin-top:36px}
 .ptask details{margin-top:8px}
 #proj[aria-pressed=true]{background:var(--navy);color:#fff}
 body.proj{font-size:21px}
-body.proj .band{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body.proj .band .in{padding:16px 16px 18px}
+body.proj .band p:not(.kicker){display:none}
+body.proj h1{font-size:36px}
 body.proj #bg,body.proj #rl,body.proj footer,body.proj #typenote,body.proj .card>.note,body.proj #examples,body.proj .phone{display:none}
+body.proj #private{display:block;font-size:18px;max-width:68ch}
 body.proj main{max-width:1500px}
 body.proj textarea{font-size:22px;min-height:300px}
 body.proj button,body.proj select{font-size:18px}
@@ -135,10 +138,13 @@ body.proj .next pre{font-size:22px;line-height:1.4;padding:8px 10px}
 body.proj .band-lbl,body.proj .delta,body.proj .reads,body.proj .reads label,body.proj .later{font-size:18px}
 footer{max-width:1100px;margin:0 auto 40px;padding:14px 16px 0;font-size:13px;color:var(--muted)}
 footer>div{border-top:1px solid var(--grey);padding-top:14px}
+.skip{position:absolute;left:8px;top:-48px;background:#fff;color:var(--navy);padding:8px 12px;border-radius:8px;z-index:5}
+.skip:focus{top:8px}
 @media(prefers-reduced-motion:no-preference){.meter i{transition:width .4s ease}}
 </style>
 </head>
 <body>
+<a class="skip" href="#prompt">Skip to the prompt</a>
 <header class="band"><div class="in">
 <p class="kicker">In-office CLE practice page</p>
 <h1>Legal prompt scorer</h1>
@@ -179,7 +185,7 @@ footer>div{border-top:1px solid var(--grey);padding-top:14px}
 <div id="alerts"></div>
 <div class="card" id="scorecard">
 <div class="scorebox">
-<div class="num" id="num">&ndash;<small>/10</small></div>
+<div class="num" id="num" aria-live="polite">&ndash;<small>/10</small></div>
 <div>
 <span class="band-lbl" id="bandlbl" hidden></span>
 <div class="meter" aria-hidden="true"><i id="meter"></i></div>
@@ -195,7 +201,7 @@ footer>div{border-top:1px solid var(--grey);padding-top:14px}
 <div id="use"></div>
 <div id="more"></div>
 </section>
-<p class="sr" role="status" id="say"></p>
+<p class="sr" role="status" aria-live="polite" id="say"></p>
 </div>
 
 <section class="more" id="rl">
