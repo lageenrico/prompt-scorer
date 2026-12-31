@@ -54,6 +54,13 @@ function scoreCase(c, label) {
   else fail(line + ` | band ${r.band}; cap ${r.cap && r.cap.why}; fits ${r.fits || "none"}; foreign ${!!r.foreign}; ${ms.toFixed(1)}ms`);
 }
 
+const MASK = { case: "[CASE NUMBER]", booking: "[BOOKING NUMBER]", ssn: "[SSN]", birth: "[DATE OF BIRTH]", phone: "[PHONE]", email: "[EMAIL]", address: "[ADDRESS]", name: "[NAME]" };
+function withPlaceholders(text, alerts, where) {
+  let out = String(text || "");
+  for (const a of alerts.filter((x) => x.where === where).sort((x, y) => y.start - x.start)) out = out.slice(0, a.start) + (MASK[a.id] || "[DETAIL]") + out.slice(a.end);
+  return out;
+}
+
 function idCase(c, label) {
   ran++;
   let r;
@@ -69,10 +76,18 @@ function idCase(c, label) {
   const missing = want.filter((id) => !ids.includes(id));
   const extra = forbid.filter((id) => ids.includes(id));
   const unexpected = c.exact ? ids.filter((id) => !want.includes(id)) : [];
-  const ok = !missing.length && !extra.length && !unexpected.length;
-  const line = `${label}${c.id}: found [${ids.join(", ") || "none"}]`;
+  let scoreOk = true;
+  let scoreNote = "";
+  if ((r.alerts || []).length) {
+    const held = Reader.read(c.type || "record", withPlaceholders(c.prompt, r.alerts, "prompt"), withPlaceholders(c.material || "", r.alerts, "material"));
+    scoreOk = held.score === r.score;
+    scoreNote = ` score ${r.score} vs placeholders ${held.score}`;
+  }
+  const warnOk = (r.alerts || []).length ? html.includes("Finding nothing does not mean the prompt is safe to use.") : true;
+  const ok = !missing.length && !extra.length && !unexpected.length && scoreOk && warnOk;
+  const line = `${label}${c.id}: found [${ids.join(", ") || "none"}]${(r.alerts || []).length ? `; warning on;${scoreNote}` : ""}`;
   if (ok) console.log("ok    " + line);
-  else fail(`${label}${c.id}: found [${ids.join(", ") || "none"}]; expected [${want.join(", ") || "none"}]${forbid.length ? `; must not flag [${forbid.join(", ")}]` : ""}. ${c.reason || ""}`);
+  else fail(`${label}${c.id}: found [${ids.join(", ") || "none"}]; expected [${want.join(", ") || "none"}]${forbid.length ? `; must not flag [${forbid.join(", ")}]` : ""}.${scoreNote} ${c.reason || ""}`);
 }
 
 for (const c of battery.scoring || []) scoreCase(c, "");

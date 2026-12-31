@@ -69,6 +69,8 @@ The same runner checks the identifier cases in `tests/prompts.json`. After the i
 
 The checker now also flags a Social Security number written with periods, nine digits after an SSN label, and initials used with a role such as client or witness. A bare event date, a published case name, a statute cite, and names inside a pasted published opinion stay unflagged. A date counts as a date of birth only when the prompt says it is one. That keeps hearing dates from being flagged, and it means an unlabeled birth date can still be missed.
 
+A later change separated the check from the score. Finding a possible client detail does not cap, lower, or otherwise change the score. The runner now scores each flagged prompt again with the flagged spans replaced by placeholders, and the two scores must match. When the check finds something, the page shows a warning beside the score. The warning does not treat a clean check as proof that the prompt is safe to use.
+
 ## Judgment calls for Enrico
 
 - Half credit, and a cap of 6, for a named document that is not yet pasted. A stricter rule would score those prompts as if no source were named at all. Half credit matches how the page already treats a named document.

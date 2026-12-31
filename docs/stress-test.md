@@ -57,6 +57,7 @@ Two short Spanish and Portuguese prompts scored 1, which is the right band, but 
 - Research wording such as “what did the court hold” and “quote the holding” is recognized as research.
 - Spanish and Portuguese function words were added, and a short prompt can be marked as another language with fewer of those words.
 - A lowercase pair is flagged as a name only when a role, a person’s verb, or a known first or last name is nearby. Braces and angle brackets are treated like square-bracket placeholders.
+- A later change took client details out of the score. A flagged prompt is scored as if each flagged span were the placeholder the page would put there. The warning beside the score does not change the number.
 - Em dashes, ellipses, and a few more spaces are read as ordinary punctuation.
 
 The page still runs in the browser. Nothing typed is sent or saved.
@@ -74,5 +75,6 @@ The page still runs in the browser. Nothing typed is sent or saved.
 
 - A prompt that clearly belongs to another task type now stops at 6 under the type that was picked. Keeping the chosen type, with the button already on the page, scores it under that type.
 - “John Doe” is flagged as a name, so the writer can replace it with a placeholder. “[CLIENT]”, “{client}”, “<Client>”, “Client A”, and “Defendant” are not flagged.
+- Finding a possible client detail does not change the score. The page warns, and the score stays the score of the same prompt with placeholders.
 - A keyword list, including short sentences made only of scoring words, stops at 4 and is told to write a real task.
 - The page still does not flag an event date, an intersection, or a statute cite.
