@@ -70,4 +70,4 @@ Other checks on the finished page:
 - The note about client details appears on every result, including clean ones.
 - “I will attach it to the tool” gives full credit on the writer’s word. The page cannot check.
 - The writer’s own caption is flagged. A published case with a cite is not.
-- Text is lost if the writer leaves the page. That is the price of not leaving client facts in the browser.
+- Leaving the page erases the text, so client facts do not stay in the browser. The browser asks first when a box has text in it.

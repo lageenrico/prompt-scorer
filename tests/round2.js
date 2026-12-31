@@ -103,6 +103,7 @@ module.exports = function round2(Reader, Advice, html, report) {
     for (const id of ["prompt", "material", "draft"]) { const tag = (new RegExp(`<textarea id="${id}"[^>]*>`).exec(html) || [""])[0]; report(/autocomplete="off"/.test(tag) && /spellcheck="false"/.test(tag), `text box settings: ${id}`, tag); }
     const code = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join("\n");
     const sends = /\bfetch\s*\(|\b(?:XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts|localStorage|sessionStorage|indexedDB)\b|document\.cookie/.exec(code);
+    report(/addEventListener\("pagehide"/.test(code) && /addEventListener\("beforeunload"/.test(code), "leaving empties the boxes, and the browser asks first", "a listener is missing");
     report(!sends, "no code that sends or stores", sends && sends[0]);
   }
 };

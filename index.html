@@ -4824,6 +4824,8 @@ const Words = (() => {
   }
   box.addEventListener("input", typing); mat.addEventListener("input", typing);
   // Leaving the page empties the boxes, so the Back button on a shared computer does not bring the text back. Links here open in a new tab and do not count as leaving.
+  // Leaving empties the boxes, so the browser asks first when there is text to lose.
+  addEventListener("beforeunload", (e) => { if (box.value.trim() || mat.value.trim() || $("draft").value.trim()) { e.preventDefault(); e.returnValue = ""; } });
   addEventListener("pagehide", () => { box.value = ""; mat.value = ""; $("draft").value = ""; $("rlout").innerHTML = ""; $("ptask").innerHTML = ""; over = fresh(); tries = []; tell(); blank(); });
   document.addEventListener("selectionchange", () => { if (picking && document.activeElement === box && box.selectionStart !== box.selectionEnd) marked = [box.selectionStart, box.selectionEnd]; });
 
