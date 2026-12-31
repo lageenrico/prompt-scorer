@@ -7,6 +7,7 @@
 const fs = require("fs");
 const path = require("path");
 const { corpus } = require("./stress-corpus");
+const { corpus: heldout } = require("./heldout-corpus");
 
 const root = path.resolve(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
@@ -49,6 +50,9 @@ function scoreCase(c, label) {
   let ok = r.score >= c.min && r.score <= c.max;
   if (c.foreign && !r.foreign) ok = false;
   if (c.maxMs && ms > c.maxMs) ok = false;
+  if (c.forbidCap && r.cap && r.cap.why === c.forbidCap) ok = false;
+  if (c.notSalad && r.salad) ok = false;
+  if (c.keepWord && !(r.segs || []).map((s) => s.t).join(" ").includes(c.keepWord.toLowerCase())) ok = false;
   const line = `${label}${c.id}: score ${r.score} (expected ${c.min}-${c.max}) ${c.reason}`;
   if (ok) console.log("ok    " + line);
   else fail(line + ` | band ${r.band}; cap ${r.cap && r.cap.why}; fits ${r.fits || "none"}; foreign ${!!r.foreign}; ${ms.toFixed(1)}ms`);
@@ -96,6 +100,9 @@ for (const c of battery.scoring || []) scoreCase(c, "");
 for (const c of battery.identifiers || []) idCase(c, "");
 for (const c of stress.scoring || []) scoreCase(c, "stress ");
 for (const c of stress.identifiers || []) idCase(c, "stress ");
+const held = heldout();
+for (const c of held.scoring || []) scoreCase(c, "heldout ");
+for (const c of held.identifiers || []) idCase(c, "heldout ");
 
 for (const c of stress.feedback || []) {
   ran++;
