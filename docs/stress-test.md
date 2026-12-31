@@ -78,3 +78,58 @@ The page still runs in the browser. Nothing typed is sent or saved.
 - Finding a possible client detail does not change the score. The page warns, and the score stays the score of the same prompt with placeholders.
 - A keyword list, including short sentences made only of scoring words, stops at 4 and is told to write a real task.
 - The page still does not flag an event date, an intersection, or a statute cite.
+
+## Round 2
+
+Round 2 used a fresh held-out corpus of 302 cases in `tests/heldout-corpus.js`. The wording is new. The cases include rushed, phone-typed, dictated, and partial prompts, plus checks on each round-1 cap.
+
+`node tests/run.js` now runs the original battery, the round-1 corpus, the fuzz pass, and this held-out corpus.
+
+### Before and after
+
+The first held-out run was against the merged main, before any round-2 fix. 48 of 302 cases failed.
+
+| Category | Before | After |
+| --- | --- | --- |
+| Fresh complete prompts | 35 | 0 |
+| Realistic rushed, partial, or dictated prompts | 5 | 0 |
+| Passing mention of another task | 1 | 0 |
+| Short genuine prompt treated as a keyword list | 1 | 0 |
+| Helper-style prompts | 5 | 0 |
+| Gaming | 1 | 0 |
+| Wrong task type, keyword stuffing, typo safety, identifiers | 0 | 0 |
+| Total failed | 48 | 0 |
+
+### What round 1 did not cover
+
+- A complete record prompt that said “copy the words” or “mark where they do not match” lost credit, because round 1 had taught the reader a narrower set of phrases.
+- A polite lead-in ending in “this file:” hid the rest of the prompt as if it were a pasted record. “File” is a document word, so the colon looked like a label.
+- “Before I write a letter to my client,” in front of a record request, made the page treat the prompt as a client letter and stop the score at 6.
+- “Quote the report. Give the page. Use only the report.” was treated as a keyword list.
+- A prompt typed with no periods could lose the task.
+- “Blank if a fact is missing” was not read as a gap rule.
+
+### What changed
+
+- Quotation credit now includes “copy the words” and “words as written.”
+- A request to mark or note where accounts differ counts as the job.
+- A passing mention of a letter, a motion, or cross does not cap a prompt that is doing the selected job.
+- A short prompt that names a document and asks for a real step is not treated as a keyword list.
+- After a colon, instructions stay instructions. They are not hidden as pasted material.
+- A prompt with no periods is split before the next order.
+- “Blank if a fact is missing” counts as a gap rule.
+
+The page is still client-side. Nothing typed is sent or saved.
+
+### Remaining limitations
+
+- A rare verb, or a prompt that never names the job, can still score low.
+- The type check can still miss a prompt that does another job in words the page does not know.
+- The identifier check can still miss a name, and it still does not look for event dates or intersections.
+- A typo of two or more letters can still be missed. Names and case words in this held-out set were left unchanged.
+
+### Judgment calls
+
+- A passing mention of another task does not cap the score when the selected job is also there.
+- A short genuine prompt is not a keyword list just because it uses words such as quote, page, and report.
+- “Copy the words” is a request for a quotation.
