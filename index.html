@@ -78,6 +78,13 @@ select{max-width:100%;padding:0 12px;border-radius:10px;border-color:var(--edge)
 .next .row{margin:12px 0 0}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 var(--face);margin:0}
 .later{font-size:14px;color:var(--muted);margin-top:8px}
+.idwarn{background:var(--tint);border:2px solid var(--sky);border-radius:12px;padding:12px 14px;margin:12px 0 0}
+.idwarn h3{margin:0;font-size:17px;color:var(--navy)}
+.idwarn p{margin:6px 0 0}
+.help{margin:8px 0 0}
+.help summary{font-weight:600;color:var(--sky-t)}
+.help pre{margin:8px 0;background:#fff;border:1px solid var(--grey);border-radius:8px;padding:10px}
+.help .row{margin-top:8px}
 .flags{background:var(--warn);border:2px solid var(--orange-d);border-radius:12px;padding:12px 14px;margin:0 0 14px}
 .flags h3{margin:0;font-size:17px;color:var(--orange-t)}
 .flags p{margin:4px 0 0}
@@ -116,8 +123,11 @@ section.more{margin-top:36px}
 .ptask details{margin-top:8px}
 #proj[aria-pressed=true]{background:var(--navy);color:#fff}
 body.proj{font-size:21px}
-body.proj .band{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body.proj .band .in{padding:16px 16px 18px}
+body.proj .band p:not(.kicker){display:none}
+body.proj h1{font-size:36px}
 body.proj #bg,body.proj #rl,body.proj footer,body.proj #typenote,body.proj .card>.note,body.proj #examples,body.proj .phone{display:none}
+body.proj #private{display:block;font-size:18px;max-width:68ch}
 body.proj main{max-width:1500px}
 body.proj textarea{font-size:22px;min-height:300px}
 body.proj button,body.proj select{font-size:18px}
@@ -133,17 +143,23 @@ body.proj .next p{font-size:21px}
 body.proj .next p.k,body.proj .next p.why,body.proj .next p.care{font-size:16px}
 body.proj .next pre{font-size:22px;line-height:1.4;padding:8px 10px}
 body.proj .band-lbl,body.proj .delta,body.proj .reads,body.proj .reads label,body.proj .later{font-size:18px}
+body.proj .idwarn{font-size:20px}
+body.proj .idwarn h3{font-size:22px}
+body.proj .help,body.proj .help pre{font-size:18px}
 footer{max-width:1100px;margin:0 auto 40px;padding:14px 16px 0;font-size:13px;color:var(--muted)}
 footer>div{border-top:1px solid var(--grey);padding-top:14px}
+.skip{position:absolute;left:8px;top:-48px;background:#fff;color:var(--navy);padding:8px 12px;border-radius:8px;z-index:5}
+.skip:focus{top:8px}
 @media(prefers-reduced-motion:no-preference){.meter i{transition:width .4s ease}}
 </style>
 </head>
 <body>
+<a class="skip" href="#prompt">Skip to the prompt</a>
 <header class="band"><div class="in">
 <p class="kicker">In-office CLE practice page</p>
 <h1>Legal prompt scorer</h1>
 <div class="bar"></div>
-<p>Choose the kind of task, enter a prompt, and see how it scores. On this page, &ldquo;the tool&rdquo; means the AI product you will give your prompt to. Use placeholders for names, and leave out other details that could identify a case.</p>
+<p>Choose the kind of task, enter a prompt, and see how it scores. On this page, &ldquo;the tool&rdquo; means the AI product you will give your prompt to. The score does not change when the page finds a possible client detail. Before you enter client identifiers, or other facts that could identify a specific client, into an AI tool, be sure you are using an office-approved enterprise account.</p>
 </div></header>
 <main>
 <div class="grid">
@@ -152,6 +168,13 @@ footer>div{border-top:1px solid var(--grey);padding-top:14px}
 <div class="row types" id="types" role="group" aria-labelledby="typelbl"></div>
 <p class="note" id="typenote"></p>
 <label for="prompt">2. Your prompt</label>
+<details class="help" id="prompthelp">
+<summary>Not sure how to start? Have AI help you write it</summary>
+<p>You can ask a tool to interview you, to critique a draft, or to turn notes into a prompt. Then score that prompt here. The rewritten prompt still needs your review. The tool can add assumptions or facts that are not in the record. Before you enter client identifiers, or other facts that could identify a specific client, be sure you are using an office-approved enterprise account. The score still only checks how the prompt is built.</p>
+<pre id="helptpl"></pre>
+<div class="row"><button type="button" data-do="copyhelp">Copy the template</button><span class="note" id="helpcopy" role="status"></span></div>
+<p class="note"><a href="#writehelp">More on using AI to write the prompt</a></p>
+</details>
 <p class="note under" id="private">Nothing you type on this page is sent anywhere or saved. The tool is different: use client information only in tools your office has approved.</p>
 <div class="said" id="pickbar" hidden></div>
 <textarea id="prompt" aria-describedby="private didbox" placeholder="Start with anything, even one line. Example: Summarize this police report."></textarea>
@@ -169,7 +192,7 @@ footer>div{border-top:1px solid var(--grey);padding-top:14px}
 <div class="row" id="examples" role="group" aria-labelledby="exlbl"></div>
 <div class="row"><button id="practice" type="button">Give me a practice task</button><button id="proj" type="button" aria-pressed="false">Projector view</button></div>
 <div id="ptask"></div>
-<p class="note">The page checks how a prompt is built; it cannot tell whether you asked the right question, and any answer still needs checking. It looks for names, case and booking numbers, Social Security and phone numbers, email and street addresses, and dates of birth. It does not look for dates and times of events, intersections, business names, descriptions of people or property, or a sequence of events that could identify the case, and it can miss a name. Read your prompt yourself before you use it. The page does not flag names in a published opinion you paste, because they are public.</p>
+<p class="note">The page checks how a prompt is built; it cannot tell whether you asked the right question, and any answer still needs checking. It looks for names, including a first and last name, a last name and first name, a hyphenated or double surname, a lowercase first and last name, and initials used with a role such as client or witness. It looks for case and booking numbers, including a Maricopa CR number written with or without spaces or dashes; Social Security numbers written with hyphens, spaces, or periods, or nine digits after the letters SSN; phone numbers; email addresses; street addresses, including a directional and a unit number; and dates of birth when the prompt says the date is a birth date, including a date on the next line. It does not look for dates and times of events, intersections, business names, descriptions of people or property, or a sequence of events that could identify the case, and it can miss a name. A published case name such as State v. Soto, and a statute cite such as A.R.S. § 13-1105, are not treated as client details. The check does not change the score. A check that finds nothing does not mean the prompt is safe to use: the check can miss a name, and it does not look for event dates, intersections, descriptions, or other facts that could identify a case. Read your prompt yourself before you use it. The page does not flag names in a published opinion you paste, because they are public.</p>
 </div>
 
 <section id="out" aria-labelledby="outh">
@@ -179,7 +202,7 @@ footer>div{border-top:1px solid var(--grey);padding-top:14px}
 <div id="alerts"></div>
 <div class="card" id="scorecard">
 <div class="scorebox">
-<div class="num" id="num">&ndash;<small>/10</small></div>
+<div class="num" id="num" aria-live="polite">&ndash;<small>/10</small></div>
 <div>
 <span class="band-lbl" id="bandlbl" hidden></span>
 <div class="meter" aria-hidden="true"><i id="meter"></i></div>
@@ -187,6 +210,7 @@ footer>div{border-top:1px solid var(--grey);padding-top:14px}
 </div>
 </div>
 <p class="verdict" id="verdict">Your score and your next step will appear here.</p>
+<div class="idwarn" id="idwarn" hidden></div>
 <div id="fitsbox"></div>
 </div>
 <div id="good"></div>
@@ -195,7 +219,7 @@ footer>div{border-top:1px solid var(--grey);padding-top:14px}
 <div id="use"></div>
 <div id="more"></div>
 </section>
-<p class="sr" role="status" id="say"></p>
+<p class="sr" role="status" aria-live="polite" id="say"></p>
 </div>
 
 <section class="more" id="rl">
@@ -208,6 +232,22 @@ footer>div{border-top:1px solid var(--grey);padding-top:14px}
 <div id="rlout" role="status"></div>
 <p class="note">Works for English text only. Uses the Flesch-Kincaid grade formula: 0.39 times words per sentence, plus 11.8 times syllables per word, minus 15.59. Syllables are counted by a simple rule, so treat the result as an estimate. Short sentences and common words matter more than the number.</p>
 </details>
+</section>
+
+<section class="more" id="writehelp">
+<p class="sec-k">Before you score</p>
+<h2>Use AI to help write the prompt</h2>
+<p>If you are stuck, ask a tool to help write the prompt, then paste that prompt here and score it. Three ways to ask:</p>
+<ul>
+<li>Ask the tool to interview you about the task, one question at a time, and then draft the prompt.</li>
+<li>Paste a draft prompt and ask the tool to critique it and rewrite it.</li>
+<li>Paste notes, with placeholders instead of client details, and ask the tool to turn them into a structured prompt.</li>
+</ul>
+<p>The template below covers all three. Copy it into the tool, answer or paste what it asks for, then bring the prompt it drafts back to this page and score it.</p>
+<pre id="guideTpl"></pre>
+<div class="row"><button type="button" data-do="copyhelp">Copy the template</button><button type="button" data-do="samplehelp">Score a sample prompt</button><span class="note" id="guidecopy" role="status"></span></div>
+<p>The sample uses invented facts and the placeholder [CLIENT]. It is one prompt the template might lead to. Score it here, then change it for the task in front of you.</p>
+<p><b>Read the draft yourself.</b> The rewritten prompt still needs your review. The tool can add assumptions or facts that are not in the record. Before you enter client identifiers, or other facts that could identify a specific client, be sure you are using an office-approved enterprise account. This page’s score still only checks how the prompt is built. It cannot tell whether you asked the right question, and any answer still needs checking.</p>
 </section>
 
 <section class="more" id="bg">
@@ -234,7 +274,7 @@ const Reader = (() => {
   const POOL = [], pooled = (r) => { POOL.push(r); return r; };
 
   // ---- 1. The text. Lower case first, letter for letter, so places in it match what the writer typed.
-  const SAME = { "\u2018": "'", "\u2019": "'", "\u02BC": "'", "\u2032": "'", "\u201C": '"', "\u201D": '"', "\u2033": '"', "\u00A0": " ", "\u2011": "-", "\u2013": "-", "\t": " ", "\r": " " };
+  const SAME = { "\u2018": "'", "\u2019": "'", "\u02BC": "'", "\u2032": "'", "\u201C": '"', "\u201D": '"', "\u2033": '"', "\u00A0": " ", "\u202F": " ", "\u2007": " ", "\u2009": " ", "\u2011": "-", "\u2012": "-", "\u2013": "-", "\u2014": "-", "\u2015": "-", "\u2212": "-", "\u2026": ".", "\t": " ", "\r": " " };
   const lower = (s) => s.replace(/[\u2018\u2019\u02BC\u2032\u201C\u201D\u2033\u00A0\u2011\u2013\t\r]/g, (c) => SAME[c]).replace(/[A-Z\u00C0-\u00D6\u00D8-\u00DE]/g, (c) => c.toLowerCase());
   const Q = "\u00A4"; // stands for a letter that is quoted or pasted, not the writer's own instruction
   const count = (s) => (s.match(/[^\s]*[a-z0-9\u00A4][^\s]*/gi) || []).length;
@@ -268,7 +308,7 @@ const Reader = (() => {
 
   // Shorthand lawyers type. "Mtn to mod release conds" reads as "motion to modify release conditions."
   const SHORT = { mtn: "motion", mtns: "motions", mts: "motion to suppress", mil: "motion in limine", mils: "motions in limine", resp: "response", cond: "condition", conds: "conditions", az: "arizona", "ariz.": "arizona", ariz: "arizona", bc: "because", "b/c": "because", cuz: "because", "w/o": "without", "w/in": "within", "w/": "with",
-    pls: "please", plz: "please", thx: "thanks", u: "you", ur: "your", atty: "attorney", attys: "attorneys", stmt: "statement", stmts: "statements", hrg: "hearing", hrgs: "hearings", txt: "text", txts: "texts", msg: "message", msgs: "messages", depo: "deposition", depos: "depositions", rpt: "report", rpts: "reports",
+    pls: "please", plz: "please", thx: "thanks", u: "you", ur: "your", atty: "attorney", attys: "attorneys", stmt: "statement", stmts: "statements", hrg: "hearing", hrgs: "hearings", txt: "text", txts: "texts", msg: "message", msgs: "messages", depo: "deposition", depos: "depositions", rpt: "report", rpts: "reports", pag: "page", pgs: "pages",
     yr: "year", yrs: "years", wk: "week", wks: "weeks", mos: "months", hr: "hour", hrs: "hours", cx: "cross", xexam: "cross-examination", "x-exam": "cross-examination", crossx: "cross-examination", misd: "misdemeanor", misds: "misdemeanors", deft: "defendant", defdt: "defendant", vic: "victim", vics: "victims",
     scotus: "u.s. supreme court", coa: "court of appeals", qs: "questions", "q's": "questions", obj: "objection", objs: "objections", instr: "instruction", instrs: "instructions", juris: "jurisdiction", b4: "before", ppl: "people", smth: "something", sth: "something", abt: "about", btwn: "between", thru: "through",
     tmrw: "tomorrow", tmw: "tomorrow", tho: "though", altho: "although", cld: "could", shld: "should", wld: "would", xscript: "transcript", tscript: "transcript", bodycam: "body camera", dashcam: "dash camera", bwc: "body camera video" };
@@ -277,7 +317,7 @@ const Reader = (() => {
   // Spoken punctuation, for a prompt that was dictated.
   const SPOKEN = { comma: ",", period: ".", "full stop": ".", "question mark": "?", "exclamation point": "!", colon: ":", semicolon: ";", "new paragraph": "\n", "new line": "\n", "end of dictation": "." };
   // Words the reading depends on. A word one slip away from one of these, and not a word itself, is read as that word.
-  const KEYWORDS = words(`arizona quote quotes quotation quotations citation citations timeline chronology inconsistency inconsistencies contradiction contradictions paragraph statement statements witness witnesses officer officers detective verbatim transcript transcripts testimony hearing motion motions suppress evidence client letter
+  const KEYWORDS = words(`arizona quote quotes quotation quotations citation citations timeline chronology inconsistency inconsistencies contradiction contradictions paragraph statement statements witness witnesses officer officers detective verbatim transcript transcripts testimony hearing motion motions suppress evidence client letter silent using page pages alone blank blanks
     offer table format missing bracket placeholder jurisdiction opinion opinions holding statute statutes authority authorities argument arguments theme themes question questions objection objections instruction instructions report reports response record records summary attached pasted uploaded exact spanish vietnamese
     sentence sentences bullets bullet columns column headings prosecutor judge jurors juror defendant victim interview interviews disclosure discovery supplement supplemental affidavit warrant indictment dismiss sentencing mitigation settlement impeach impeachment number numbers timestamp source sources believable plausible because police suppression exhibit exhibits possession assault tomorrow believe receive received without before should argue argued arrest arrested search searched custody consent release sentence custody probation prosecution`);
   let SLIPS = null;
@@ -290,9 +330,9 @@ const Reader = (() => {
   };
   const stems = (w) => [w, w.replace(/'s$/, ""), w.replace(/s$/, ""), w.replace(/es$/, ""), w.replace(/e?d$/, ""), w.replace(/ed$/, "e"), w.replace(/ing$/, ""), w.replace(/ing$/, "e"), w.replace(/ly$/, ""), w.replace(/ies$/, "y"), w.replace(/ied$/, "y"), w.replace(/(.)\1(?:ed|ing|er)$/, "$1"), w.replace(/e?r$/, "")];
   const spell = (w) => {
-    if (w.length < 5 || /[^a-z]/.test(w)) return null;
+    if (w.length < 4 || /[^a-z]/.test(w)) return null;
     if (stems(w).some((x) => COMMON.has(x) || VERBS.has(x) || KEYWORDS.has(x))) return null;
-    if (!SLIPS) { SLIPS = new Map(); for (const k of [...KEYWORDS, ...VERBS]) if (k.length >= 5) for (const d of [k, ...drops(k)]) { const at = SLIPS.get(d); if (at) at.push(k); else SLIPS.set(d, [k]); } }
+    if (!SLIPS) { SLIPS = new Map(); for (const k of [...KEYWORDS, ...VERBS]) if (k.length >= 4) for (const d of [k, ...drops(k)]) { const at = SLIPS.get(d); if (at) at.push(k); else SLIPS.set(d, [k]); } }
     const hits = new Set(); for (const d of [w, ...drops(w)]) for (const k of SLIPS.get(d) || []) if (oneSlip(w, k)) hits.add(k);
     // "Summerize" and "summerizes" are one word with two endings.
     const all = [...hits].filter((k) => k[0] === w[0] || k[0] === w[1] && k[1] === w[0]); if (all.length === 1) return all[0];
@@ -431,6 +471,8 @@ const Reader = (() => {
       else if (about && (hits * 30 >= x.seen || (strong + (asks ? 1 : 0)) * 2 >= each.length) && !(x.paper && hits * 30 < x.seen && !edge)) x.at = -Math.max(100, 2 * x.n);
     });
     for (const x of u) if (x.opens !== "-1" && tally[x.opens] >= 3 || /^\s*>|^\s*on [^\n]{3,90} wrote:\s*$/.test(x.s)) { x.at = x.n; x.held = true; }
+    // A list of short instructions is the writer's own prompt, not a pasted passage.
+    if (u.length >= 3 && u.every((x) => x.n <= 40) && u.filter((x) => x.at < 0 || ANSWERS.test(x.s) || AGAIN.test(String(x.s).trim().slice(0, 60))).length >= Math.ceil(u.length / 2)) return null;
     // A letter counts as pasted when the writer's request stands outside it. A writer who greets the tool has nothing outside.
     const from = u.findIndex((x) => x.n <= 14 && GREETING.test(x.s)); let to = -1; if (from >= 0) u.forEach((x, i) => { if (i > from + 1 && x.n <= 6 && SIGNOFF.test(x.s)) to = i; });
     if (to > 0) { while (to + 1 < u.length && u[to + 1].n <= 6 && !(u[to + 1].at < -20)) to++;
@@ -510,7 +552,7 @@ const Reader = (() => {
     for (const re of [/```[\s\S]*?(?:```|$)/g, /<([a-z][\w-]{1,30})>[\s\S]*?<\/\1>/g]) while ((m = re.exec(low))) if (count(m[0]) > 3) cover(m.index, m.index + m[0].length, true);
     // Double quotation marks. An inch mark after a number is not one. A prompt that is quoted whole is still the prompt.
     const whole = low.trim(), all = whole.length > 2 && whole[0] === '"' && whole.indexOf('"', 1) === whole.length - 1;
-    if (!all) for (const [a, b] of quoted(low)) { const n = count(low.slice(a + 1, b)); if (n >= 20) cover(a + 1, b, true); else if (b - a < 400 && b > a + 1) cover(a + 1, b, false); }
+    if (!all) for (const [a, b] of quoted(low)) { const inner = low.slice(a + 1, b).trim(), n = count(inner); if (n <= 6 && /^(?:quote|cite|list|verbatim|word for word|exact words|use only|using only|give the page|say so)\b/.test(inner)) continue; if (n >= 20) cover(a + 1, b, true); else if (b - a < 400 && b > a + 1) cover(a + 1, b, false); }
     // Single quotation marks around a short phrase: 'not in the report'. Apostrophes do not open one.
     const sq = /(^|[\s(:[])'(?!(?:em|til|cause|bout|n)\b|\d\d\b)([^'\n]{1,80}(?:'(?=[a-z])[^'\n]{0,60})?)'(?=[\s.,;:!?)\]]|$)/g;
     while ((m = sq.exec(low))) { const a = m.index + m[1].length + 1; cover(a, a + m[2].length, false); sq.lastIndex = a + m[2].length + 1; }
@@ -924,7 +966,8 @@ const Reader = (() => {
     // "Translate only what his Spanish letter says."
     G("\\b" + ONLYW + " what (" + DEF + "(?: [\\w\u00A4'-]+){0,4}? " + DOC + ") (?:says?|shows?|contains?|holds?|has|have|lists?|gives?|covers?|states?|provides?)\\b"),
     G("\\b" + FROMV + " " + ONLYW + "(?: (?:on|from|what's in|what is in|to|the text of|the facts in|the words of))? (" + NP + "|" + IT + ")"),
-    G("\\b(?:rel(?:y|ying|ied)|bas(?:e|ed|ing)(?: (?:it|this|that|them|everything|your \\w+|the \\w+))?|work(?:ing)?|draw(?:ing|n)?|go(?:ing)?|look(?:ing)?|pull(?:ing|ed)?|com(?:e|ing)|answer(?:ing)?|tak(?:e|ing|en)) " + ONLYW + " (?:up)?(?:on|from|off(?: of)?|at|to|in|by|with|out of) (" + NP + "|" + IT + ")"),
+    G("\\b(?:rel(?:y|ying|ied)|bas(?:e|ed|ing)(?: (?:it|this|that|them|everything|your \\w+|the \\w+|every (?:fact|point|entry|word)|each (?:fact|point|entry)))?|work(?:ing)?|draw(?:ing|n)?|go(?:ing)?|look(?:ing)?|pull(?:ing|ed)?|com(?:e|ing)|answer(?:ing)?|tak(?:e|ing|en)) " + ONLYW + " (?:up)?(?:on|from|off(?: of)?|at|to|in|by|with|out of) (" + NP + "|" + IT + ")"),
+    G("\\b(?:bas(?:e|ed|ing)|found|rest)(?: (?:it|this|that|them|everything|your \\w+|the \\w+))? (?:every |each |all )?(?:fact|point|entry|word|answer)s? (?:up)?on (" + NP + "|" + IT + ")(?: alone| only)?"),
     G("\\b" + ONLYW + " " + FROMV + " (?:what's in |what is in )?(" + NP + "|" + IT + ")"),
     G("\\b" + ONLYW + " (?:the|this|these|those|my|what)\\b(?: [\\w'-]+){0,4}? (?:attached|pasted|uploaded|enclosed|below|above|" + ISENT + ")"),
     // "Turn my outline into a motion. Use only my outline."
@@ -2382,7 +2425,7 @@ const Reader = (() => {
   const FITS = {
     client: new RegExp("\\b(?:letter|e-?mail|write|explain|tell|text|note|message|respond|help|let|describe|reply|translate)\\b[^|]{0,60}\\b" + CLIENTS + "|\\btranslat\\w+\\b[^|]{0,40}\\b(?:letter|client)\\b"),
     drafting: /\b(?:edit|proofread|polish|tighten|shorten|trim|condense|reword|rephrase|revise|rewrite|streamline|sharpen)\b[^|]{0,30}\b(?:motions?|reply|response|brief|memo\w*|argument|statement of facts|petition)\b|\b(?:write|draft|prepare|need|create|finish|redo|do|file)\b[^|]{0,30}\b(?:motions?|reply to the state|response to the state|opposition|petition|jury instructions?|instruction on|rule 20|settlement (?:conference )?memo\w*|sentencing memo\w*|mitigation memo\w*|proposed order|memorandum of points|letter to the (?:prosecutor|state|county attorney)|disclosure letter)\b|\brespond to the state's\b|\bargue for a judgment\b/,
-    research: /\b(?:find|any|which|what|need|look up|search|give me|get|locate|pull|link|read|compare|brief|check)\b[^|]{0,40}\b(?:cases?|case ?law|authority|authorities|precedents?|opinions?|citations?)\b(?! (?:file|review|agent|number|is|goes|against my))|\b[a-z][a-z'.-]+ v\.? [a-z]|\b(?:cite-?check|shepardize)\b|\b(?:does|is|can|do|are|may|must) (?:arizona|police|officers|the police|the law|a court|courts|it true|it legal|a (?:dog|search|warrant|blood|passenger)\w*)\b|\bunder (?:arizona|federal) law\b/,
+    research: /\b(?:find|any|which|what|need|look up|search|give me|get|locate|pull|link|read|compare|brief|check)\b[^|]{0,40}\b(?:cases?|case ?law|authority|authorities|precedents?|opinions?|citations?)\b(?! (?:file|review|agent|number|is|goes|against my))|\b[a-z][a-z'.-]+ v\.? [a-z]|\b(?:cite-?check|shepardize)\b|\b(?:does|is|can|do|are|may|must) (?:arizona|police|officers|the police|the law|a court|courts|it true|it legal|a (?:dog|search|warrant|blood|passenger)\w*)\b|\bunder (?:arizona|federal) law\b|\bwhat did the court (?:hold|decide)\b|\bthe court(?:'s)? holding\b|\bquote the holding\b/,
     brainstorm: new RegExp("\\b(?:voir dire|cross-?exam\\w*|cross questions|opening statement|(?:give|suggest|brainstorm|list|think|come up)[^|]{0,30}\\b(?:themes?|theories|objections|leads|angles|questions (?:for|to ask) (?:the |an? )?(?:\\w+ )?" + WITNESS + "))\\b|\\b(?:how do i|how should i|help me) cross\\b|\\bquestions for (?:the |an? )?(?:\\w+ )?" + WITNESS + "\\b|\\bobjections should\\b"),
     record: new RegExp("\\b(?:time ?line|chronolog\\w+|inconsisten\\w+|index (?:of|the|this)|catalog)\\b|\\b(?:compare|summari[sz]e|list|find|read|go through|pull|review|check|match|what does|what did|index|quote|tell me)\\b[^|]{0,90}\\b" + RECDOC + "\\b|\\bwhat (?:the |did the )?(?:\\w+ )?" + WITNESS + " (?:said|say|told)\\b|\\bstate (?:has )?(?:still )?not (?:disclosed|turned|given)\\b"),
   };
@@ -2476,7 +2519,8 @@ const Reader = (() => {
   const DETAILS = [
     { id: "case", name: "a case number", re: /\b(?:CR|PF|CV|JV|JD|TR|LC|SA)[\s-]?\d{4}[\s-]?\d{5,6}(?:-\d{3})?\b/gi },
     { id: "booking", name: "a booking number", re: /\bbooking\s*(?:no\.?|number|num|#)?\s*[:#]?\s*[A-Z]?\d{5,}\b|\bT\d{9}\b/gi },
-    { id: "ssn", name: "a Social Security number", re: /\b(?:\d{3}-\d{2}-\d{4}|\d{3} \d{2} \d{4})\b/g },
+    { id: "ssn", name: "a Social Security number", re: /\b(?:\d{3}-\d{2}-\d{4}|\d{3} \d{2} \d{4}|\d{3}\.\d{2}\.\d{4})\b/g },
+    { id: "ssn", name: "a Social Security number", re: /\b(?:ssn|social security(?: number| no\.?)?)\s*[:#]?\s*\d{9}\b/gi },
     { id: "birth", name: "a date of birth", re: new RegExp(BIRTHLABEL + "\\W*[^\\n]{0,20}?" + BIRTHDATE + "|" + BIRTHLABEL + "[^\\d\\n]{0,20}\\n\\s*\\W*[^\\n]{0,20}?" + BIRTHDATE, "gi") },
     { id: "phone", name: "a phone number", after: (s) => !/[\d-]$/.test(s) || /(?:^|[^\d-])\+?1[-. ]$/.test(s), re: /\(?\b[2-9]\d{2}\)?[-. ]\d{3}[-. ]\d{4}\b|\(\d{3}\)\s*\d{3}[\s.-]\d{4}\b|\b[2-9]\d{2}[2-9]\d{6}\b/g },
     { id: "email", name: "an email address", re: /\b[\w.+-]+@[\w-]+\.[\w.]+\b/g },
@@ -2528,11 +2572,14 @@ const Reader = (() => {
   function alerts(raw, where, type, skip = []) {
     const out = [], same = raw.replace(/[\u2018\u2019\u02BC\u2032\u201C\u201D\u2033\u00A0\u2011\u2013]/g, (c) => SAME[c]);
     // A placeholder in brackets is not a client detail, unless it holds a first and last name.
-    const open = same.replace(/\[[^\]\n]{0,80}\]/g, (x) => " ".repeat(x.length));
+    const open = same.replace(/\[[^\]\n]{0,80}\]|\{[^}\n]{0,80}\}|<[^>\n]{0,40}>/g, (x) => " ".repeat(x.length));
     const add = (id, name, a, b) => { while (/\s/.test(raw[a] || "")) a++; while (b > a && /[\s,;:]/.test(raw[b - 1])) b--; if (b > a && !out.some((o) => a < o.end && b > o.start)) out.push({ id, name, start: a, end: b, where }); };
     for (const d of DETAILS) { d.re.lastIndex = 0; let m; while ((m = d.re.exec(open))) { if (d.after && !d.after(open.slice(Math.max(0, m.index - 5), m.index))) { d.re.lastIndex = m.index + 1; continue; } add(d.id, d.name, m.index, m.index + m[0].length); } }
     let m; const filled = /\[(\p{Lu}\p{Ll}+) (\p{Lu}\p{Ll}+)\]/gu;
     while ((m = filled.exec(same))) if (!(known(m[1]) && known(m[2])) && !skip.some(([a, e]) => m.index >= a && m.index < e)) add("name", "what may be a person's name", m.index + 1, m.index + m[0].length - 1);
+    // Initials after a role: "client J.R." or "witness M. R." A case name such as State v. Soto is not this.
+    const initials = /\b(?:client|defendant|victim|witness|complainant)\s+((?:[A-Z]\.\s*){1,3}(?:[A-Z][a-z]+)?)(?![A-Za-z])/g;
+    while ((m = initials.exec(open))) if (!skip.some(([a, e]) => m.index >= a && m.index < e)) add("name", "what may be a person's name", m.index + m[0].length - m[1].length, m.index + m[0].length);
     // Places and case names come out before the search for people.
     const cited = new Set(), gone = (x) => " ".repeat(x.length); let t = open;
     // Where each capitalized word starts. The searches below start from these, because a long document has few of them.
@@ -2592,7 +2639,7 @@ const Reader = (() => {
     for (let k = t.indexOf(" "); k >= 0; k = t.indexOf(" ", k + 1)) {
       if (!small(t.charCodeAt(k + 1))) continue; let a = k; while (a > 0 && k - a < 17 && small(t.charCodeAt(a - 1))) a--;
       if (k - a < 3 || k - a > 15 || a && /[\p{L}'@.-]/u.test(t[a - 1]) || !stranger(t.slice(a, k))) continue;
-      PAIR.lastIndex = a; const x = PAIR.exec(t); if (x && stranger(x[2]) && stranger(x[1])) { person(a, a + x[0].length, [x[1], x[2]]); k = a + x[0].length - 1; }
+      PAIR.lastIndex = a; const x = PAIR.exec(t); if (x && stranger(x[2]) && stranger(x[1])) { const near = t.slice(Math.max(0, a - 48), Math.min(t.length, a + x[0].length + 36)); if (new RegExp("\\b(?:" + RELATION + "|officer|detective|deputy)\\b", "i").test(near) || new RegExp("\\b(?:" + DOES + ")\\b").test(t.slice(a, Math.min(t.length, a + x[0].length + 24))) || SURNAMES.has(x[1]) || SURNAMES.has(x[2]) || FIRSTS.has(x[1]) || FIRSTS.has(x[2])) { person(a, a + x[0].length, [x[1], x[2]]); k = a + x[0].length - 1; } }
     }
     return out.sort((a, b) => a.start - b.start);
   }
@@ -2685,7 +2732,7 @@ const Reader = (() => {
   const LAWJOB = /\b(?:legal|law) (?:arguments?|sections?|analysis|standards?|memo\w*|framework|authorit\w+)\b|\bargument section\b|\bmemo(?:randum)? (?:of|on) (?:the )?(?:law|points)\b|\bpoints and authorities\b|\bstandard of review\b|\bstatement of (?:the )?law\b|\b(?:sections?|paragraphs?|part) (?:on|about|stating) the (?:law|legal|rule|standard|test)\b/;
 
   // Common short words in other languages, used only to notice a prompt that is not in English.
-  const FOREIGN = /^(el|la|los|las|del|que|para|por|una|con|como|pero|sus|esta|este|entre|cuando|muy|sin|sobre|también|hasta|hay|donde|desde|todo|ellos|eso|esto|qué|cada|informe|juez|resume|resumen|página|não|uma|são|você|les|des|une|est|pour|avec|dans|qui|sur|pas|vous|cette|il|di|che|della|per|sono|der|die|und|das|nicht|mit|ist|ein|eine|für|auf|zu|sie|bitte)$/iu;
+  const FOREIGN = /^(el|la|los|las|del|que|para|por|una|con|como|pero|sus|esta|este|entre|cuando|muy|sin|sobre|también|hasta|hay|donde|desde|todo|ellos|eso|esto|qué|cada|informe|juez|resume|resumen|página|usando|escribe|carta|cliente|notas|nivel|grado|oferta|solo|mis|apenas|relatório|relatorio|ponto|resuma|policial|não|uma|são|você|les|des|une|est|pour|avec|dans|qui|sur|pas|vous|cette|il|di|che|della|per|sono|der|die|und|das|nicht|mit|ist|ein|eine|für|auf|zu|sie|bitte)$/iu;
   const FUNC = /^(the|a|an|to|of|and|in|for|with|is|it|you|me|i|my|that|this|on|from|as|be|are|or|if|not|by|at|each|every|what|which|so|do|any|then|before|after|only|your|it's|we|our|was|were|has|have|will|would|can)$/i;
   // A bracket that tells the writer what to put there is a blank. "[CLIENT]" and "[page]" stand for a fact.
   const BLANK = /\[(?:[^\]\n]*(?:\.\.\.|\u2026|\/|;|\?)[^\]\n]*|(?:paste|insert|add|type|fill|put|attach|describe|name (?:the|your|a|an|it|each|who|of)|state|say|your|who|what|which|when|where|why|how|list|the (?:job|topic|issue|question|document)|a short|an example|example|something|topic|issue|reader|purpose|kind|type)\b[^\]\n]*|\s*_*\s*)\]/gi;
@@ -2694,6 +2741,8 @@ const Reader = (() => {
   const STEP = /^(?:(?:please|but|and|then) )*first,? /, HOLDS = /\b(?:wait|stop|hold off|pause|check with me|my ok|my okay|before you (?:go|write|draft|finish|start|continue|build|suggest))\b/;
   const jobsAsked = (segs) => tasksOf(segs, false).filter((c) => !(STEP.test(c.t) && segs.some((y) => y.n > c.n && y.s <= c.s + 1 && HOLDS.test(y.t))) && !/^(?:for )?(?:each|every)\b/.test(segs.find((y) => y.s === c.s).t) && !/^write for (?:a|an|the|my|our|someone|people)\b/.test(c.t));
 
+  // Markdown marks, list numbers, and code fences are layout. They stay the same length, so a highlight still lands on the words the writer typed.
+  const plainMarks = (s) => s.replace(/```/g, "   ").replace(/\*\*|__/g, "  ").replace(/(^|\n)([ \t]*)(#{1,6})([ \t]+)/g, (m, a, b, h, sp) => a + b + " ".repeat(h.length) + sp).replace(/(^|\n)([ \t]*)([-*]|\d{1,2}[.)])([ \t]+)/g, (m, a, b, mark, sp) => a + b + " ".repeat(mark.length) + sp);
   function read(type, prompt, material, over) {
     const raw = String(prompt || ""), box = String(material || "").trim(), say = over || {};
     // A line with an unfilled blank earns nothing: its words are taken out before the reading.
@@ -2708,7 +2757,7 @@ const Reader = (() => {
       unfilled.push({ start: b.index, end: b.index + b[0].length, text: b[0] });
     }
     const spare = (s) => { let o = s; for (const [a, e] of cutOut) o = o.slice(0, a) + " ".repeat(e - a) + o.slice(e); return o; };
-    const N = normal(spare(raw)), rawT = N.raw, low = N.low, typed = N.span;
+    const N = normal(spare(raw)), rawT = plainMarks(N.raw), low = plainMarks(N.low), typed = N.span;
     const openPaste = unfilled.some((u) => /^\[\s*(?:paste|attach|insert|add|put|upload|copy)\b/i.test(u.text));
     let { t: shown, mats, guess } = hide(low, rawT, openPaste);
     // A prompt holds a request. When the only one stands in a paragraph set aside by its sound alone, that paragraph is the writer's: "Write a letter to [CLIENT]… Use only the offer."
@@ -2730,6 +2779,9 @@ const Reader = (() => {
     mat.hollow = !boxWords && !mats.length && !mat.link && !mat.facts && unfilled.some((u) => /^\[\s*(?:paste|attach|insert|add|put|upload|copy)\b/i.test(u.text)) && !segs.some((c) => /\b(?:attached|uploaded|enclosed|attaching|uploading)\b/.test(c.t));
     // A document the writer named still counts for half, blank or no blank.
     if (mat.hollow) { mat.v = mat.named ? Math.min(mat.v, 0.5) : 0; if (!mat.v) mat.at = []; mat.limit = mat.given = null; mat.open = mat.v > 0; }
+    // "Use only the report" is not a source until the report is actually there. A link the writer can open is different: the check is the link.
+    const supplied = boxWords > 0 || mats.reduce((n, x) => n + x.words, 0) >= 8 || !!mat.facts;
+    if (mat.v === 1 && mat.limit && !mat.link && !supplied) { mat.v = 0.5; mat.open = true; }
     const tasks = tasksOf(segs, !!(mat.given || mat.limit));
     // With nothing else asked for, "List the missing pages" is the job, not a rule for gaps.
     let gap = gaps(segs, tasks); if (gap.yes && gap.yes.c && (!tasks.length || tasks.length === 1 && tasks[0] === gap.yes.c) && /^(?:list|find|name|identify|locate|show)$/.test(gap.yes.c.verb || "") && /\b(?:missing|blank|skipped|unsigned|undated|illegible) [a-z]{3,}/.test(gap.yes.c.t)) { if (!tasks.length) tasks.push(gap.yes.c); gap = { ...gap, v: 0, at: [], yes: null }; }
@@ -2794,10 +2846,16 @@ const Reader = (() => {
     const plain = rawT.trim().split(/\s+/).filter(Boolean), tw = plain.length; let salad = false, foreign = false;
     if (tw >= 6 && tw < 4000) {
       const f = plain.filter((x) => FUNC.test(x.replace(/[^A-Za-z']/g, ""))).length / tw, o = plain.filter((x) => FOREIGN.test(x.replace(/[^\p{L}']/gu, ""))).length / tw;
-      foreign = f < 0.08 && o >= 0.15;
+      const foreignHits = plain.filter((x) => FOREIGN.test(x.replace(/[^\p{L}']/gu, ""))).length;
+      foreign = f < 0.08 && (o >= 0.12 || foreignHits >= 3 && o >= 0.08);
       salad = !foreign && tw >= 15 && f < 0.12 && (rawT.match(/[.:;,?!]/g) || []).length < tw / 15 && !tasks.some((c) => c.mood === "do" && c.obj.split(" ").length > 2 && /\b(?:the|a|my|each|every|his|her)\b/.test(c.obj));
       if (salad) extra.push({ max: 4, why: "salad" });
     }
+    // Scoring words with no real job: "quote page cite table format audience."
+    const bag = rawT.toLowerCase().match(/[a-z]+/g) || [], packed = bag.filter((w) => /^(?:quotes?|quotations?|cites?|citations?|pages?|tables?|formats?|audiences?|gaps?|verify|examples?|jurisdictions?|bullets?|headings?|only|attached|reports?|transcripts?|sources?)$/.test(w)).length;
+    if (!foreign && bag.length >= 8 && packed / bag.length >= 0.5 && !/\b(?:inconsisten\w*|discrepan\w*|holding|suppress\w*|letter|cross|plea|summar\w*|compar\w*|chronolog\w*|motion|questions?)\b/.test(rawT)) { salad = true; extra.push({ max: 4, why: "salad" }); }
+    // The prompt is built for another kind of work. The page says so, and the score under the chosen kind stops at 6 until the writer switches or keeps it.
+    if (fits && !say.stay) extra.push({ max: 6, why: "type" });
     // What the writer has settled: a warning that does not apply, or a part already said in words the page did not read.
     const off = say.off || {}, said = say.said || {}, textOf = (sp) => raw.slice(sp[0], sp[1]).toLowerCase().replace(/\s+/g, " ").trim();
     const place = (w) => { const span = typed(w.span); return { id: w.id, span, words: textOf(span), c: w.c }; };
@@ -2827,7 +2885,14 @@ const Reader = (() => {
     // The name check reads English. In another language it flags ordinary words, so only the fixed patterns stay.
     if (foreign) found = found.filter((x) => x.id !== "name");
     found = found.filter((x) => !((off["detail"] || []).includes((x.where === "prompt" ? raw : String(material)).slice(x.start, x.end).toLowerCase())));
-    return { search: search && !say.kind, type, score: sum.score, band: band(sum.score), cap: sum.cap, raw: sum.raw, check: sum.check, parts, warns, maybe, dropped, alerts: found, kind, needed: { ok: itemOk, kind }, fits, salad, foreign, hasLaw: pub.length > 0 || boxPub, unfilled, filled: then && { parts: then.parts.map((q) => ({ id: q.id, v: q.v })), needed: then.needed, read: then, text: asIf }, words: tw, matWords: mats.reduce((k, x) => k + x.words, 0) + boxWords, mats: mats.map((x) => { const [start, end] = typed([x.start, x.end]); return { start, end, words: x.words }; }), segs, tasks, ctx, v, typed };
+    const result = { search: search && !say.kind, type, score: sum.score, band: band(sum.score), cap: sum.cap, raw: sum.raw, check: sum.check, parts, warns, maybe, dropped, alerts: found, kind, needed: { ok: itemOk, kind }, fits, salad, foreign, hasLaw: pub.length > 0 || boxPub, unfilled, filled: then && { parts: then.parts.map((q) => ({ id: q.id, v: q.v })), needed: then.needed, read: then, text: asIf }, words: tw, matWords: mats.reduce((k, x) => k + x.words, 0) + boxWords, mats: mats.map((x) => { const [start, end] = typed([x.start, x.end]); return { start, end, words: x.words }; }), segs, tasks, ctx, v, typed };
+    // A flagged name or number is scored as the placeholder the page would put in its place. The check itself does not change the score.
+    if (say.plain || !found.length) return result;
+    const MASK = { case: "[CASE NUMBER]", booking: "[BOOKING NUMBER]", ssn: "[SSN]", birth: "[DATE OF BIRTH]", phone: "[PHONE]", email: "[EMAIL]", address: "[ADDRESS]", name: "[NAME]" };
+    const swap = (text, where) => { let out = String(text || ""); for (const f of found.filter((x) => x.where === where).sort((a, b) => b.start - a.start)) out = out.slice(0, f.start) + (MASK[f.id] || "[DETAIL]") + out.slice(f.end); return out; };
+    const scored = read(type, swap(raw, "prompt"), swap(material, "material"), { ...say, plain: true });
+    const sameWarns = scored.warns.map((w) => w.id).join() === result.warns.map((w) => w.id).join();
+    return { ...result, score: scored.score, band: scored.band, cap: scored.cap, raw: scored.raw, check: scored.check, parts: result.parts.map((p) => { const q = scored.parts.find((x) => x.id === p.id); return q ? { ...p, v: q.v, state: q.state } : p; }), needed: { ...result.needed, ok: scored.needed.ok }, warns: sameWarns ? result.warns : scored.warns, kind: scored.kind || result.kind };
   }
   const material_ = material;
   // Prepare the patterns a few at a time while the page is idle. Returns false when nothing is left. The first score is then as quick as the rest.
@@ -3826,7 +3891,7 @@ const Advice = (() => {
   const TRUTH = ["cancelled", "guess", "deadline", "exposure", "onesided", "premise"];
   const inOrder = (warns) => warns.filter((w) => w.id !== "recall").sort((a, b) => (TRUTH.includes(b.id) ? 1 : 0) - (TRUTH.includes(a.id) ? 1 : 0));
   function build(type, prompt, r, material, over) {
-    const x = context(type, prompt, material, r), W = WORK[x.kind], p = x.part, steps = [], alertsUp = r.alerts.length > 0;
+    const x = context(type, prompt, material, r), W = WORK[x.kind], p = x.part, steps = [];
     const mk = (id, o) => steps.push({ id, tag: "Your next step", mode: "add", src: [], ...o });
     const L = lead(x), kindGap = W.gap || {}, limit = limitLine(x);
     // Pages the tool cannot read as instructions.
@@ -3925,7 +3990,7 @@ const Advice = (() => {
         if (open.length && !y.alert) { const keep = sentencesOf(y.add).filter((s) => !waits(s)); if (!keep.length || paste && y.id === "law" && type === "research") { steps.splice(i, 1); continue; } y.add = keep.join(" "); }
         if (present(prompt, y.add)) steps.splice(i, 1); else y.add = fresh(prompt, y.add) || y.add;
       }
-      let full = quiet || r.foreign || r.salad || !prompt.trim() ? { t: "", as: type, why: "" } : alertsUp ? { t: "", as: type, why: "alert" } : null;
+      let full = quiet || r.foreign || r.salad || !prompt.trim() ? { t: "", as: type, why: "" } : null;
       const later = () => { if (!full) { if (r.search && r.ctx.material.deid) full = { t: steps.length ? prompt.trim() + "\n\n" + steps.map((y) => y.add).join("\n") : "", as: type, why: "" }; else { const s = shorten(type, prompt, material, over, r), f = rewrite(type, s.t, s.m, over); full = s.back(f.t) === null ? rewrite(type, prompt, material, over) : { ...f, t: s.back(f.t) }; }
         // The rewrite of a prompt that keeps client facts out keeps them out too.
         if (r.ctx.material.deid && full.t && !r.search) { const head = full.t.indexOf(prompt.trim()) === 0 ? prompt.trim().length : 0; full = { ...full, t: (full.t.slice(0, head) + full.t.slice(head).split("\n").map((l) => sentencesOf(l).filter((t) => !/\[paste\b|\bUse only (?:these|the) (?:reports|records|facts)\b|^After each fact, cite the page\.$/i.test(t)).map((t) => t.replace(/,? with the (?:page|record and page|document and page) (?:for each|that supports (?:it|each))(?: one)?(?=[.:])/g, "").replace(/\[fact, page\]/g, "[fact]")).join(" ")).join("\n")).replace(/\n{3,}/g, "\n\n").trim() }; } } return full; };
@@ -4171,7 +4236,7 @@ const Words = (() => {
     steps: `\u201CThink step by step\u201D gave little or no gain on the \u201Creasoning\u201D tools tested in 2025 (${G.w2}). A checkpoint gives you something to review.`,
     polite: `Politeness had no consistent effect on accuracy in testing (${G.w1}, 2025). Keep it if you like; it costs nothing.`,
     threat: `Threats and offers of a tip did not reliably improve accuracy, and one threat drew two of the tools away from the question (${G.w3}).`,
-    long: `Your material is very long. For documents of 20,000 tokens or more, roughly 10,000 words, ${G.best} says to put the material first and the question last.`,
+    long: `Your material is very long. For documents of 20,000 tokens or more, ${G.best} says to put the material first and the question last.`,
   };
   const SELF = ["Does it ask the tool to decide something that is yours or your client’s to decide?", "Does it leave the tool room to guess?", "Does it take the answer for granted?", "Does it leave out what hurts?"];
 
@@ -4183,8 +4248,8 @@ const Words = (() => {
 <li><b>Quote, cite, and drop.</b> Ask for an exact quotation and its source for every point, and tell the tool to drop any point it cannot quote (${G.hall}).</li>
 <li><b>Permission to say something is missing,</b> instead of guessing (same guide).</li>
 <li><b>Audience, purpose, and format.</b> Who will read it, what it is for, and the shape of the answer (${G.openai}).</li>
-<li><b>Very long material first, question last.</b> ${G.best} says this for documents of 20,000 tokens or more, roughly 10,000 words. In another study, the tools tested tended to miss what sat in the middle of a long input, even with the question last (${G.liu}).</li>
-<li><b>Checkpoints.</b> Have it gather the quotations first, check them, then ask for the analysis (${G.best}).</li>
+<li><b>Very long material first, question last.</b> ${G.best} says this for documents of 20,000 tokens or more. In another study, the tools tested tended to miss what sat in the middle of a long input, even with the question last (${G.liu}).</li>
+<li><b>Checkpoints.</b> Have it gather the quotations first, then ask for the analysis (${G.best}). Check the quotations yourself before you rely on the analysis.</li>
 <li><b>No guarantee.</b> The guide on false answers says that its steps \u201Csignificantly reduce\u201D them and \u201Cdon’t eliminate them entirely.\u201D Check what matters yourself.</li>
 </ul></details>
 <details><summary>Popular tricks with little support</summary>
@@ -4318,22 +4383,29 @@ const Words = (() => {
   }
   function announce() { const s = res.A.steps[at]; say(`Score: ${res.r.score} out of 10. ${res.r.band}.${s ? ` ${s.tag}: ${s.h}.` : ""}`.replace(/([.?!])\.$/, "$1")); }
   function blank() {
-    res = null; at = 0; $("stale").hidden = true; $("num").innerHTML = "&ndash;<small>/10</small>"; $("bandlbl").hidden = true; $("delta").hidden = true; $("meter").style.width = "0"; $("verdict").textContent = "Your score and your next step will appear here.";
+    res = null; at = 0; $("stale").hidden = true; $("num").innerHTML = "&ndash;<small>/10</small>"; $("bandlbl").hidden = true; $("delta").hidden = true; $("meter").style.width = "0"; $("verdict").textContent = "Your score and your next step will appear here."; $("idwarn").hidden = true; $("idwarn").innerHTML = "";
     for (const id of ["alerts", "fitsbox", "good", "next", "reads", "use", "more"]) $(id).innerHTML = ""; $("scorecard").className = "card";
   }
   function draw(d, down) {
     const { r, A } = res;
     $("num").innerHTML = `${r.score}<small aria-hidden="true">/10</small><span class="sr"> out of 10</span>`; $("meter").style.width = r.score * 10 + "%";
     $("scorecard").className = `card ${r.score < 4 ? "o" : r.score < 7 ? "y" : "t"}`; $("bandlbl").hidden = false; $("bandlbl").textContent = r.band; $("verdict").innerHTML = curl(A.sentence); $("delta").hidden = !d; $("delta").textContent = d; $("delta").classList.toggle("down", !!down);
-    drawAlerts(); drawReads(); $("good").innerHTML = A.good ? `<p class="works"><b>What works:</b> ${curl(A.good)}</p>` : ""; drawStep(); drawUse(); drawMore();
+    drawIdWarn(); drawAlerts(); drawReads(); $("good").innerHTML = A.good ? `<p class="works"><b>What works:</b> ${curl(A.good)}</p>` : ""; drawStep(); drawUse(); drawMore();
   }
   const cite = (k) => { const s = Advice.SOURCES[k]; return `${curl(s.t.replace(/\.$/, ""))} (${W.link(esc(s.n), s.u)}).`; };
 
+  // The score does not depend on this warning. The detail itself is never printed.
+  const IDWARN = "Before you enter client identifiers, or other facts that could identify a specific client, into an AI tool, be sure you are using an office-approved enterprise account. Nothing you type on this page is sent anywhere or saved. This check can miss a name, and it does not look for event dates, intersections, descriptions, or other facts that could identify a case. Finding nothing does not mean the prompt is safe to use.";
+  function drawIdWarn() {
+    const n = res.r.alerts.length;
+    $("idwarn").hidden = !n;
+    $("idwarn").innerHTML = n ? `<h3>Possible client ${n === 1 ? "detail" : "details"}</h3><p>${IDWARN}</p>` : "";
+  }
   // Client details come first, one at a time, and the detail itself is never printed.
   function drawAlerts() {
     const L = res.r.alerts, n = L.length; if (!n) { $("alerts").innerHTML = ""; alertAt = 0; return; }
     alertAt = Math.min(alertAt, n - 1); const f = L[alertAt], mask = Advice.MASK[f.id] || "[DETAIL]", what = f.name.replace(/^what /, "What ");
-    $("alerts").innerHTML = `<div class="flags"><h3>Possible client ${n === 1 ? "detail" : `details: ${n}`}</h3><p>${n > 1 ? `${alertAt + 1} of ${n}. ` : ""}${curl(what)}, in ${f.where === "prompt" ? "your prompt" : "the material"}. Use a placeholder, and change or remove other details that could identify the case.</p>
+    $("alerts").innerHTML = `<div class="flags"><h3>Possible client ${n === 1 ? "detail" : `details: ${n}`}</h3><p>${n > 1 ? `${alertAt + 1} of ${n}. ` : ""}${curl(what)}, in ${f.where === "prompt" ? "your prompt" : "the material"}. The score does not change because of this. Use a placeholder if you want the prompt ready to paste.</p>
 <div class="row"><button class="quiet" type="button" data-do="mask">Use ${esc(mask)} instead</button><button class="quiet" type="button" data-do="where">Show me where</button><button class="quiet" type="button" data-do="notdetail">Does not apply here</button>${n > 1 ? '<button class="quiet" type="button" data-do="nextalert">Next one</button>' : ""}</div>
 <p class="note">This page can miss a name, and it does not look for dates and times of events, intersections, business names, or other facts that could identify the case. Read your prompt yourself too. ${cite("aisc2")}</p></div>`;
   }
@@ -4353,7 +4425,8 @@ const Words = (() => {
     if (!s) { $("next").innerHTML = '<div class="next"><p class="k">Nothing more to add</p><h3>Use it, then check what comes back</h3><p>Every part this page looks for is here.</p></div>'; return; }
     const main = s.mode === "swap" ? (s.ask ? "Yes, change it" : "Make this change") : s.mode === "show" ? "Show me where" : s.add ? (s.ask ? "Yes, add it" : "Add this to my prompt") : "";
     const from = s.src || [], both = from.includes("quotes") && from.includes("unsure"), src = (both ? from.filter((k) => k !== "unsure").map((k) => (k === "quotes" ? "quotesUnsure" : k)) : from).map(cite).join(" ");
-    $("next").innerHTML = `<div class="next${s.alert ? " alert" : ""}"><p class="k">${esc(s.tag)}</p><h3>${curl(s.h)}</h3>${s.saw ? `<p>${curl(s.saw)}</p>` : ""}${s.risk ? `<p>${curl(s.risk)}</p>` : ""}${s.add ? `<p class="do">${s.mode === "swap" ? "Change it to:" : "Add:"}</p><pre>${esc(s.add)}</pre>` : ""}${s.care ? `<p class="care">${curl(s.care)}</p>` : ""}${s.note ? `<p class="why">${curl(s.note)}</p>` : ""}
+    const stuck = res.r.score <= 3 ? `<p class="why">Not sure how to start? <a href="#prompthelp" data-do="openhelp">Have AI help you write it</a>.</p>` : "";
+    $("next").innerHTML = `<div class="next${s.alert ? " alert" : ""}"><p class="k">${esc(s.tag)}</p><h3>${curl(s.h)}</h3>${s.saw ? `<p>${curl(s.saw)}</p>` : ""}${s.risk ? `<p>${curl(s.risk)}</p>` : ""}${s.add ? `<p class="do">${s.mode === "swap" ? "Change it to:" : "Add:"}</p><pre>${esc(s.add)}</pre>` : ""}${s.care ? `<p class="care">${curl(s.care)}</p>` : ""}${s.note ? `<p class="why">${curl(s.note)}</p>` : ""}${stuck}
 <div class="row">${main ? `<button class="blue" type="button" data-do="take">${main}</button>` : ""}${s.ask ? '<button type="button" data-do="notwarn">No, leave it</button>' : ""}${more > 0 ? '<button type="button" id="other" data-do="other">Show a different step</button>' : ""}${s.warn && !s.ask ? '<button class="quiet" type="button" data-do="notwarn">Does not apply here</button>' : ""}${missing(s) ? '<button class="quiet" type="button" data-do="already">I already said this</button>' : ""}</div>${more > 0 ? `<div class="later">Step ${at + 1} of ${more + 1}, most useful first. No need to do them all.</div>` : ""}${src ? `<p class="why">${src}</p>` : ""}</div>`;
   }
   function drawUse() {
@@ -4395,7 +4468,7 @@ const Words = (() => {
   // The rewrite takes the longest to work out, so it waits until the writer opens it.
   function drawFull() {
     const { A } = res, t = A.rewrite, why = A.rewriteWhy, as = A.rewriteAs;
-    $("full").innerHTML = why === "alert" ? "<p>No rewrite appears while a client detail is flagged. Replace it, or press \u201CDoes not apply here.\u201D</p>" : why === "task" ? "<p>First say what you want done. A rewrite needs a task to build on.</p>" : !t ? "<p>There is nothing to rebuild here.</p>"
+    $("full").innerHTML = why === "task" ? "<p>First say what you want done. A rewrite needs a task to build on.</p>" : !t ? "<p>There is nothing to rebuild here.</p>"
       : `${as !== type ? `<p>Written as ${esc(W.NAMES[as].toLowerCase())}, because that is how your prompt reads.</p>` : ""}<p class="note">Built from your own words. ${/\[/.test(t) ? "Fill in each blank before you use it." : "Read it before you use it."}</p><pre id="bv">${esc(t)}</pre>${A.care ? `<p class="care">${curl(A.care)}</p>` : ""}<div class="row"><button type="button" data-do="copyfull">Copy</button><button class="quiet" type="button" data-do="usefull">Use this as my prompt</button><span class="note" id="copied2" role="status"></span></div>`;
   }
 
@@ -4447,9 +4520,12 @@ const Words = (() => {
     async copy() {
       if (!box.value.trim()) { blank(); empty(); return; }
       const r = same() ? res.r : Reader.read(type, box.value, mat.value, over), m = r.ctx.material, more = mat.value.trim() || ((m.limit || m.given || m.named) && !r.mats.length), ok = await copy(box.value);
-      $("copied").textContent = !ok ? "Copy is not available here. Select the prompt and copy it." : r.alerts.length ? "Copied, with the flagged details still in it. Take them out before you paste it." : r.unfilled.length ? `Copied. It still has ${plural(r.unfilled.length, "blank", "blanks")} to fill in.` : more ? "Copied. Paste it into the tool, and give the tool the material too." : "Copied. Paste it into the tool."; if (!ok) select(box, 0, box.value.length);
+      $("copied").textContent = !ok ? "Copy is not available here. Select the prompt and copy it." : r.alerts.length ? "Copied. The flagged details are still in it. Before you paste client identifiers into an AI tool, be sure you are using an office-approved enterprise account." : r.unfilled.length ? `Copied. It still has ${plural(r.unfilled.length, "blank", "blanks")} to fill in.` : more ? "Copied. Paste it into the tool, and give the tool the material too." : "Copied. Paste it into the tool."; if (!ok) select(box, 0, box.value.length);
     },
     async copyfull() { const ok = await copy(res.A.rewrite); $("copied2").textContent = ok ? "Copied." : "Copy is not available here. Select the text and copy it."; },
+    async copyhelp() { const ok = await copy(HELP); $("helpcopy").textContent = ok ? "Copied." : "Copy is not available here. Select the template and copy it."; if ($("guidecopy")) $("guidecopy").textContent = $("helpcopy").textContent; },
+    openhelp(b) { const d = $("prompthelp"); if (d) { d.open = true; d.scrollIntoView({ block: "nearest" }); const s = d.querySelector("summary"); if (s) s.focus({ preventScroll: true }); } if (b) b.blur(); },
+    samplehelp() { $("ptask").innerHTML = ""; start(SAMPLE.prompt, "record", "The sample took the place of your prompt."); mat.value = SAMPLE.material; $("matbox").open = true; score({ count: true, move: true, say: true }); },
     usefull() { if (!current()) return; const before = keep(), t = res.A.rewrite, as = res.A.rewriteAs; over = { ...fresh(), off: { detail: over.off.detail || [] } }; put(t, null, as); open["f-full"] = false; changed(before, "This is now your prompt.", 0); },
     edit() { box.focus({ preventScroll: true }); glide(box, "center"); },
   };
@@ -4467,6 +4543,10 @@ const Words = (() => {
   $("examples").innerHTML = W.EXAMPLES.map((e, i) => `<button type="button" data-i="${i}">${esc(e[0])}</button>`).join("");
   $("examples").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (!b) return; const e = W.EXAMPLES[+b.dataset.i]; $("ptask").innerHTML = ""; start(e[2], e[1], "The example took the place of your prompt."); score({ count: true, move: true, say: true }); });
   $("go").addEventListener("click", () => { DO.nopick(); if (!box.value.trim()) { blank(); empty(); return; } tell(); score({ count: true, move: true, say: true }); });
+  const HELP = "Help me write or improve a prompt for a legal task. Do not invent facts. Use placeholders such as [CLIENT], [DATE], and [CASE NUMBER].\n\nDo one of these:\n1. Interview me. Ask one question at a time about the kind of task, what I want back, what material I will give the tool, who will read the answer, and how I will check the answer. Then draft the prompt.\n2. Critique the draft prompt below and rewrite it. Say what was missing.\n3. Turn the notes below into a structured prompt.\n\nIf something is missing, leave a blank and say so. Do not add facts I have not given you.\n\nDraft prompt or notes, with no client identifiers: [paste here, or say that you will interview me]";
+  const SAMPLE = { prompt: "Using only the report below, list every inconsistency about [CLIENT]. Quote each one and give the page. If the report is silent, say so. This is for my own review.", material: "Report: The officer wrote that the driver stopped. The transcript says the driver rolled through the light." };
+  if ($("helptpl")) $("helptpl").textContent = HELP;
+  if ($("guideTpl")) $("guideTpl").textContent = HELP;
   $("clear").addEventListener("click", () => { $("ptask").innerHTML = ""; start("", type, "Cleared."); blank(); box.focus(); });
   $("again").addEventListener("click", () => DO.again());
   let task = -1;
